@@ -16,6 +16,7 @@ A personal archive of the art, design, references, books, palettes, and typograp
 ## Studio Studies
 
 - [Original explorations](studies/) — editable identity and poster studies for discussion, not final brand assets.
+- [Where to explore next](studies/next.md) — current creative priorities, including interactive design.
 
 ## Collections
 
