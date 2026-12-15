@@ -25,8 +25,10 @@ async function checkProject(dir,release){
  }
  if(m?.optical){
   try{const source=await read('studies/optics.js');if(sha(source)!==m.optical.sourceSHA256)error('Optical source digest differs from current studio model');
-   else {const o=runInNewContext(source+'\nAZMLOptics',{}, {timeout:1000});const a=opticalArtwork(o,m.optical.settings,sha(source));
-    if(JSON.stringify(a.meta)!==JSON.stringify(m.optical))error('Optical metadata differs from regenerated model');
+   else {const s=m.optical.settings??{};const validated=opticalSettings({model:s.model,index:s.index,pairs:s.pairs,temperature:s.temperature,exposure:s.exposure,'width-mm':s.widthMM});
+    if(reviewPayload({settings:s})!==reviewPayload({settings:validated}))throw Error('Optical settings are incomplete or invalid');
+    const o=runInNewContext(source+'\nAZMLOptics',{}, {timeout:1000});const a=opticalArtwork(o,validated,sha(source));
+    if(reviewPayload({optical:a.meta})!==reviewPayload({optical:m.optical}))error('Optical metadata differs from regenerated model');
     if(!m.assets?.some(x=>x?.path==='artwork.svg'&&x.sha256===sha(a.svg)))error('Optical artwork differs from regenerated model');
    }
   }catch(err){error('Optical replay failed: '+err.message)}
@@ -43,9 +45,11 @@ async function preview(port){
   try{if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);res.end();return}
    // Reject encoded traversal before URL normalization. Only serve known study/kit/style areas.
    const p=decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/,'');
-   const file=p||studies['optical-color'];
+   if(!p){res.writeHead(302,{Location:'/'+studies['optical-color']});res.end();return}
+   const file=p;
    if(!/^(studies|kit|style|collections)\//.test(file)||!safePath(file)||!types[extname(file)])throw Error('not found');
-   const b=await readFile(await confined(root,file));res.writeHead(200,{'Content-Type':types[extname(file)],'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:b);
+   const f=await confined(root,file);if(f!==resolve(root,file))throw Error('Symlinks are not served');
+   const b=await readFile(f);res.writeHead(200,{'Content-Type':types[extname(file)],'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:b);
   }catch{res.writeHead(404);res.end('Not found')}
  });
  server.on('error',err=>{console.error(err.message);process.exitCode=1});
