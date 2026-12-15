@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living collections — AZML</title>
+<link rel="stylesheet" href="../kit/tokens.css">
+<link rel="stylesheet" href="interaction.css">
+</head>
+<body><main>
+<header><a href="../kit/specimen.html">AZML / Studio specimen</a><span class="meta">STUDIO STUDIES / INTERACTION</span></header>
+<h1>Living collections.</h1>
+<p class="lead">A small archive that reveals its structure through interaction. Real controls, quiet typography, and no ornamental containers.</p>
+<fieldset id="views" hidden>
+<legend class="meta">01 / CHOOSE A VIEW</legend>
+<div class="segment">
+<label><input type="radio" name="view" value="overview" checked> Overview</label>
+<label><input type="radio" name="view" value="collection"> Collection</label>
+<label><input type="radio" name="view" value="notes"> Notes</label>
+</div></fieldset>
+<section id="overview" data-view>
+<h2>Order, variation, emergence.</h2>
+<p>Open the collection to browse the original poster, identity and generative studies. The work leads; the interface simply helps you find it.</p>
+<div class="controls"><button id="browse" class="primary" hidden>Browse collection</button><a href="from-rule-to-form.html">Explore the generative study</a></div>
+</section>
+<section id="collection" data-view>
+<h2>Studies</h2>
+<div class="controls" id="filters" hidden>
+<label for="medium">Medium</label>
+<select id="medium"><option value="all">All studies</option><option value="print">Print</option><option value="identity">Identity</option><option value="digital">Digital</option><option value="material">Material</option></select>
+<button id="clear">Reset filter</button>
+</div>
+<p id="results" class="meta" role="status">4 studies</p>
+<div class="table-wrap"><table><caption class="meta" style="text-align:left">Original studio work / editable sources</caption><thead><tr><th scope="col">Work</th><th scope="col">Medium</th><th scope="col">Idea</th></tr></thead><tbody id="works">
+<tr data-medium="print"><td><a href="poster-intervals.svg">Intervals</a></td><td>Print</td><td>Rhythm</td></tr>
+<tr data-medium="print"><td><a href="poster-between-surfaces.svg">Between surfaces</a></td><td>Print</td><td>Adjacency</td></tr>
+<tr data-medium="identity"><td><a href="identity-directions.svg">Identity directions</a></td><td>Identity</td><td>Variation</td></tr>
+<tr data-medium="digital"><td><a href="from-rule-to-form.html">From rule to form</a></td><td>Digital</td><td>Emergence</td></tr>
+</tbody></table></div>
+<p id="empty" hidden>No material studies yet. Choose another medium or reset the filter.</p>
+</section>
+<section id="notes" data-view>
+<h2>Notes on the interface</h2>
+<p>The segmented control uses native radios, so arrow keys work without custom keyboard code. The collection uses a native select and semantic table. Links remain links.</p>
+<details><summary>About the collection</summary><p>These are exploratory studies, not approved logos, production posters or a finished portfolio. Each has a distinct organizing idea.</p></details>
+<div class="controls"><button disabled>Publish collection</button><span class="meta">Disabled example / no publication action</span></div>
+</section>
+<noscript><p class="meta">JavaScript is off. All views are shown and the study links still work.</p></noscript>
+<script>
+const views = [...document.querySelectorAll('[data-view]')];
+const radios = [...document.querySelectorAll('input[name="view"]')];
+function showView(id) {
+  radios.forEach(r => { r.checked = r.value === id; });
+  views.forEach(v => { v.hidden = v.id !== id; });
+}
+radios.forEach(r => r.addEventListener('change', () => { if (r.checked) showView(r.value); }));
+document.querySelector('#browse').addEventListener('click', () => {
+  showView('collection');
+  radios.find(r => r.value === 'collection').focus();
+});
+const medium = document.querySelector('#medium');
+const rows = [...document.querySelectorAll('#works tr')];
+function filter() {
+  let count = 0;
+  rows.forEach(r => { r.hidden = medium.value !== 'all' && r.dataset.medium !== medium.value; if (!r.hidden) count++; });
+  document.querySelector('#results').textContent = count + (count === 1 ? ' study' : ' studies');
+  document.querySelector('#empty').hidden = count !== 0;
+}
+medium.addEventListener('change', filter);
+document.querySelector('#clear').addEventListener('click', () => { medium.value = 'all'; filter(); medium.focus(); });
+['views','browse','filters'].forEach(id => { document.getElementById(id).hidden = false; });
+showView('overview');
+filter();
+</script>
+<footer><a href="living-collections.html">Living collections</a><a href="from-rule-to-form.html">From rule to form</a><span class="meta">Original experiments / AZML</span></footer>
+</main></body></html>
