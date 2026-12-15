@@ -1,0 +1,9 @@
+/* Experimental study layout; shared tokens are unchanged. */
+.full { display: block; width: 100%; margin: 0 0 var(--space-md); }
+#controls h2 { margin-top: var(--space-lg); }
+#controls output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+#controls .controls { margin-top: var(--space-md); }
+.index-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-lg); }
+.index-list > div { border-top: 1px solid var(--line); padding-top: var(--space-md); }
+.index-list p { margin-top: var(--space-sm); }
+@media (max-width: 540px) { .index-list { grid-template-columns: 1fr; } }
