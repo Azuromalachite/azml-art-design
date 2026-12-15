@@ -1,0 +1,3 @@
+# Verification receipt — 2026-12-15
+
+Register: 40 entries, 31 distinct supplied HTTPS links, 11 source-checked entries at differing evidence levels, 29 unverified leads. JS validation of authored row arrays passed; deliberately duplicated row rejected. The Node wrapper on checkout, BibTeX parser, link audit, edition review, and actual design-agent pilot are not yet run. Do not conflate source-page verification with full reading. No private content, reproduced artworks or copied transcripts.
