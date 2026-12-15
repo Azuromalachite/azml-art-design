@@ -7,6 +7,7 @@ A personal archive of the art, design, references, books, palettes, and typograp
 ## Start Here (for Projects & AI Tools)
 
 - [DESIGN.md](DESIGN.md) — one-shot style brief for humans and AI tools (aesthetic, do/don't rules, medium briefs, prompt snippet)
+- [skills/azml-design/SKILL.md](skills/azml-design/SKILL.md) — repo-local agent skill for Claude Code, Codex, and Antigravity
 - [Studio kit](kit/) — ready-to-use assets:
   - [kit/tokens.css](kit/tokens.css) and [kit/tokens.json](kit/tokens.json) — colors, typography stacks, spacing, and layout scale
   - [kit/specimen.html](kit/specimen.html) — interactive local visual specimen (open in a browser to see swatches, type, and layout rhythm live)
