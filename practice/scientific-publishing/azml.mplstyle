@@ -1,0 +1,34 @@
+# AZML draft v0.1.0 — general publication default, not journal-specific.
+# Matplotlib style hex values omit the leading hash (style-file syntax).
+figure.facecolor: white
+axes.facecolor: white
+savefig.facecolor: white
+font.family: sans-serif
+font.sans-serif: Instrument Sans, Arial, DejaVu Sans
+font.size: 8
+axes.labelsize: 8
+axes.titlesize: 9
+xtick.labelsize: 7
+ytick.labelsize: 7
+legend.fontsize: 7
+text.color: 202E32
+axes.labelcolor: 202E32
+xtick.color: 202E32
+ytick.color: 202E32
+axes.edgecolor: 202E32
+axes.linewidth: 0.65
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: False
+xtick.direction: out
+ytick.direction: out
+xtick.major.size: 2.5
+ytick.major.size: 2.5
+xtick.major.width: 0.65
+ytick.major.width: 0.65
+lines.linewidth: 1.25
+lines.markersize: 3.5
+legend.frameon: False
+svg.fonttype: none
+pdf.fonttype: 42
+savefig.dpi: 300
