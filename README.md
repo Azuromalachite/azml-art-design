@@ -41,3 +41,9 @@ Technical token checks: `node tools/check-tokens.mjs` (Node 18+). Aesthetic deci
 - [Agent design workflow](harness/agent-instructions.md)
 - [Critique and anti-patterns](critique/README.md)
 - [Bundle status](docs/kb-har-crt-status.md) and [verification receipt](docs/kb-har-crt-validation.md)
+
+## Design harness — v0.1.0 draft
+
+- [CLI quick start](harness/README.md) — five profiles, scaffold, context and metadata review.
+- [Context-specific skills](harness/skills/README.md) and [candidate constraints](harness/constraints/rules.md).
+- [Harness verification receipt](docs/har-r02-r04-validation.md). Run `node harness/cli/azml.mjs self-test` and `node harness/cli/integration-test.mjs` on a checkout.
