@@ -7,3 +7,9 @@
 .index-list > div { border-top: 1px solid var(--line); padding-top: var(--space-md); }
 .index-list p { margin-top: var(--space-sm); }
 @media (max-width: 540px) { .index-list { grid-template-columns: 1fr; } }
+
+.chroma-controls { border-top: 1px solid var(--line); padding-top: var(--space-md); margin-top: var(--space-lg); }
+.chroma-controls label { display: block; }
+.chroma-controls output { font-family: var(--font-mono); }
+.chroma-controls input[type="range"] { margin-bottom: var(--space-sm); }
+.chroma-controls button { margin-bottom: var(--space-sm); }
