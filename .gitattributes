@@ -1,0 +1,20 @@
+# Keep text files LF across macOS, Linux, and Windows
+* text=auto eol=lf
+*.md   text eol=lf
+*.html text eol=lf
+*.css  text eol=lf
+*.json text eol=lf
+*.svg  text eol=lf
+
+# Treat binary media and font assets as binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.pdf  binary
+*.ico  binary
+*.ttf  binary
+*.otf  binary
+*.woff binary
+*.woff2 binary
