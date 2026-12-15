@@ -1,5 +1,30 @@
 # AZML — Art & Design
 
-A repository for an evolving creative practice and shared design language.
+*Order, variation and emergence.*
 
-Foundational identity, references, and design system are subject to review through pull requests.
+An independent creative practice exploring science, visual culture, information and material.
+
+**Identity foundation v0.1.0 — draft.** Rigorous systems underneath, sensual atmosphere on top. A shared design language, not a single prescribed style.
+
+## Explore
+
+- [Identity charter](identity/charter.md)
+- [Visual grammar and composition](identity/visual-grammar.md)
+- [Typography](identity/typography.md)
+- [Color grammar](identity/color.md)
+- [Practice profiles](identity/practice-profiles.md)
+- [Visual reference register](references/index.md)
+- [Design tokens (JSON)](library/design-tokens/tokens.json) and [CSS](library/design-tokens/tokens.css)
+- [Foundation specimen](specimens/foundation.html) — open locally in a browser
+- [Roadmap and review ledger](docs/foundation-status.md)
+- [Technical validation receipt](docs/token-validation.md)
+
+## Practice
+
+Posters · Visual identity · Scientific publishing · Molecular art · Generative design · Editorial illustration · Digital experiences · Material research.
+
+## Review
+
+This foundation is proposed, not a finalized brand identity. Project-specific design choices, artistic freedom and accessibility remain essential. No finalized logo, third-party artwork or font files are included.
+
+Technical token checks: `node tools/check-tokens.mjs` (Node 18+). Aesthetic decisions require human review.
