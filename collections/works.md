@@ -34,4 +34,9 @@ The entries below are **suggested finds for review**, not claims of personal app
 - **Hektor** — Jürg Lehni and Uli Franke (2002) · [Artist's project archive](https://juerglehni.com/works/hektor)  
   *Study:* the character of a drawing apparatus, physical constraints and the trace of a process.
 
+- **Elysia 2 documentation and Spica design system** — Elysia project (2026) · [Website](https://next.elysiajs.com/) · [Live component gallery](https://next.elysiajs.com/design-system/) · [Release article](https://next.elysiajs.com/blog/elysia-20-rc/)  
+  *Study:* ordinary controls presented as working examples, a dependency timing diagram that teaches through interaction, and a technically precise editorial experience with a distinct artistic voice. Study the behavior and information architecture, not the exact visual style. User-identified reference; specific transfer choices remain open.
+- **Elysia illustration gallery** — Elysia project and contributing illustrators · [Gallery](https://next.elysiajs.com/illust/)  
+  *Study:* a recurring character and credited original illustrations as part of a technical project's culture. Consider an independent motif suited to AZML projects rather than borrowing its character or art.
+
 Add future finds with the title, creator, year (when known), original link and a short note on what attracts or does not attract you. These are linked references only; reproduction rights are not assumed.
