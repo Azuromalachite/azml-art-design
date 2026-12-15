@@ -1,0 +1,44 @@
+{
+  "status": "template-not-validated",
+  "figure_id": "REPLACE",
+  "claim": "REPLACE",
+  "evidence_type": "REPLACE: observed/predicted/simulated/conceptual",
+  "data": [
+    {
+      "path": "REPLACE",
+      "sha256": "REPLACE",
+      "source": "REPLACE",
+      "license": "REPLACE"
+    }
+  ],
+  "generator": {
+    "path": "REPLACE",
+    "version": "REPLACE",
+    "command": "REPLACE",
+    "environment": "REPLACE"
+  },
+  "panels": [
+    {
+      "id": "a",
+      "observable": "REPLACE",
+      "units": "REPLACE",
+      "sample_n": null,
+      "uncertainty": "REPLACE",
+      "encoding": "REPLACE"
+    }
+  ],
+  "target": {
+    "venue": "REPLACE",
+    "spec_url": "REPLACE",
+    "checked_date": "REPLACE",
+    "width_mm": null,
+    "format": "REPLACE"
+  },
+  "manual_edits": [],
+  "review": {
+    "science": false,
+    "visual": false,
+    "rights": false,
+    "export": false
+  }
+}
