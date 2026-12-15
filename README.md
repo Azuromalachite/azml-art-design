@@ -17,6 +17,8 @@ A personal archive of the art, design, references, books, palettes, and typograp
 
 - [studies/](studies/) — experimental mark sketches and poster studies (a visual sandbox separate from `kit/`)
 - [From rule to form](studies/from-rule-to-form.html) — interactive geometric study
+- [A rule atlas](studies/rule-atlas.html) — permutation, intervals, branching and fields
+- [Color in context](studies/color-context.html) — adjacency and transparency
 - [Living collections](studies/living-collections.html) — live interface study
 
 ## Collections
