@@ -21,11 +21,11 @@ Aim for work that reads cleanly from across the room and rewards closer inspecti
 
 ## Palette Starting Points
 
-Use these as defaults, and shift freely when a project's subject or material asks for a different chromatic world.
+Use these as **editorial** defaults, not a global brand palette. For scientific data choose an independent encoding by data semantics ([scientific color](style/scientific-color.md)); for art use freely chosen or generated chromatic relationships ([artistic color](style/artistic-color.md)). [Explore all three families](studies/palette-explorer.html).
 
 - **Editorial paper & ink:** paper `#F9F8F4`, crisp white `#FFFFFF`, deep ink `#202E32`, muted slate `#526267`, hairline `#C7CDC9`, deep steel accent `#294D68`
 - **Editorial illustration:** dusty blue `#A8C4D7`, warm cream `#FDF4E8`, optional soft coral `#E9A99E`
-- **Optical & material accents:** material teal `#79A69A`, spectral lavender `#A395B7`
+- **Muted editorial optical & material accents:** material teal `#79A69A`, spectral lavender `#A395B7`
 
 ## Typography
 
@@ -43,12 +43,12 @@ Keep font roles few — quiet sans + quiet serif + selective character:
 **Do**
 - Lead with one dominant visual idea or organizing rule (grid, sequence, seriality, taxonomy, permutation).
 - Use generous negative space, clear asymmetric hierarchy, aligned baselines, and subtle `1px` hairline rules (`#C7CDC9`).
-- Pair warm paper (`#F9F8F4`) and deep ink (`#202E32`) for calm editorial contrast; keep body measure around `60–68ch`.
+- For editorial layouts, pair warm paper (`#F9F8F4`) and deep ink (`#202E32`) for calm contrast; keep body measure around `60–68ch`.
 - Let controlled variation, organic detail, or optical color live inside a clean container.
 - Keep project freedom intact — treat this brief as a shared sensibility, not a rigid corporate template.
 
 **Don't**
-- Don't use generic SaaS aesthetics: purple/neon gradients, heavy drop shadows, glassmorphism, glossy badges, or boxed bento card clutter.
+- Don't use generic SaaS aesthetics: arbitrary purple/neon gradients, heavy drop shadows, glassmorphism, glossy badges, or boxed bento card clutter.
 - Don't add decorative clutter where whitespace and typography already do the job.
 - Don't paste faux-vintage noise or stock science/tech clichés (glowing DNA helices, generic mesh blobs, random glitch effects).
 - Don't mix more than 2–3 type roles on a single piece.
@@ -64,4 +64,4 @@ Keep font roles few — quiet sans + quiet serif + selective character:
 
 Copy and adapt this whenever starting a project with an AI assistant:
 
-> Follow the visual sensibility in `DESIGN.md` and `kit/tokens.css` from `Azuromalachite/azml-art-design`: rigorous systems underneath, sensual atmosphere on top. Use a warm paper/ink foundation (`#F9F8F4` / `#202E32`), restrained typography (`Instrument Sans`, `Libre Baskerville`, `Fragment Mono`), generous negative space, hairline structure instead of boxed cards, and one clear focal idea — while adapting the palette and composition to fit this project.
+> Follow the visual sensibility in `DESIGN.md` and `kit/tokens.css` from `Azuromalachite/azml-art-design`: rigorous systems underneath, sensual atmosphere on top. For editorial work, start with a warm paper/ink foundation (`#F9F8F4` / `#202E32`), restrained typography (`Instrument Sans`, `Libre Baskerville`, `Fragment Mono`), generous negative space, hairline structure instead of boxed cards, and one clear focal idea — while adapting the palette and composition to fit this project.
