@@ -31,6 +31,10 @@ A running collection of specific pieces — posters, paintings, objects, book sp
   *Why it's here:* collective participation as the generative material; the visual form emerges directly from interaction.
 - **Hektor** — Jürg Lehni & Uli Franke (2002) · [Project archive](https://juerglehni.com/works/hektor)
   *Why it's here:* a drawing apparatus with unmistakable character, where physical constraints and process leave their trace in the work.
+- **Elysia 2 Docs & Spica Design System** — Elysia (2026) · [Website](https://next.elysiajs.com/) · [Spica gallery](https://next.elysiajs.com/design-system/) · [Release note](https://next.elysiajs.com/blog/elysia-20-rc/)
+  *Why it's here:* ordinary UI controls shown as live working examples, an interactive timing diagram that explains through motion, and a technical editorial site with a genuine artistic voice.
+- **Elysia Illustration Gallery** — Elysia & contributing illustrators · [Gallery](https://next.elysiajs.com/illust/)
+  *Why it's here:* credited original artwork woven into the personality of a technical project — inspiring how illustration can give a digital site warmth and identity.
 
 ---
 

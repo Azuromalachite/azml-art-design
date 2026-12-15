@@ -7,3 +7,9 @@ A visual sandbox for original, editable experiments — separate from `kit/` so 
 - [poster-between-surfaces.svg](poster-between-surfaces.svg) — A2 portrait color-interaction study placing identical translucent paper-colored bars across four palette fields.
 
 All three are self-contained, editable SVGs with live text. Open them in a browser to preview, or pull them into Figma, Illustrator, or Inkscape to remix, scale, and iterate.
+
+## Ideas to Explore Next
+
+- **Living interaction specimen:** a standalone HTML sketch using `kit/tokens.css` with ordinary native controls (buttons, tabs, filters, disclosures, tables) and real focus/empty states — no framework required.
+- **Interactive explanation:** a small step-through visual diagram showing a geometric or generative rule unfolding step by step.
+- **Real project pilots:** apply `DESIGN.md` and `kit/` to a real website, poster, or illustration series, and promote only what proves genuinely reusable back into `kit/`.
