@@ -20,6 +20,7 @@ A personal archive of the art, design, references, books, palettes, and typograp
 - [From rule to form](studies/from-rule-to-form.html) — interactive geometric study
 - [A rule atlas](studies/rule-atlas.html) — permutation, intervals, branching and fields
 - [Color in context](studies/color-context.html) — adjacency and transparency
+- [Chromatic worlds](studies/palette-explorer.html) — editorial, scientific and artistic color families
 - [Living collections](studies/living-collections.html) — live interface study
 
 ## Collections

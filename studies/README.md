@@ -10,15 +10,16 @@ All three are self-contained, editable SVGs with live text. Open them in a brows
 
 ## Interactive studies
 
-- [From rule to form](from-rule-to-form.html) — four stages (1, 12, 48, 144 marks) and an adjustable angular increment; explore how local rules create global form. A geometric artwork inspired by phyllotaxis, not a biological simulation.
-- [A rule atlas](rule-atlas.html) — four distinct geometric rules: modular permutation (150 cells), phase-shifting intervals (144 segments), recursive branching (63 segments), and a two-source mathematical field (640 samples). Change one parameter per rule.
+- [From rule to form](from-rule-to-form.html) — four stages (1, 12, 48, 144 marks) and an adjustable angular increment, plus independent artistic palette, phase, mechanism and ground controls; explore how local rules create global form. A geometric artwork inspired by phyllotaxis, not a biological simulation.
+- [A rule atlas](rule-atlas.html) — four distinct geometric rules: modular permutation (150 cells), phase-shifting intervals (144 segments), recursive branching (63 segments), and a two-source mathematical field (640 samples). Change one geometric parameter per rule; Permutation and Fields also expose independent chromatic controls.
 - [Color in context](color-context.html) — identical opaque marks on different grounds, compared with translucent marks and approximate digital composite values. Swap or match backgrounds to isolate context; no claim of calibrated perception or physical optical mixing.
+- [Chromatic worlds](palette-explorer.html) — editorial, scientific and artistic swatches with side-by-side artistic palette and generated hue comparison.
 - [Living collections](living-collections.html) — real native segmented views, filters, empty states, a table and disclosure, using the existing studio tokens.
 
-Open these HTML files locally with the repository's directory structure intact. No build step, network or package installation is required; fonts use the existing local/system fallback stacks. The interactive studies have static content when JavaScript is off. They share `interaction.css` within this sandbox, with `rule-series.css` for the atlas and color studies; no new component framework is proposed.
+Open these HTML files locally with the repository's directory structure intact. No build step, network or package installation is required; fonts use the existing local/system fallback stacks. The interactive studies have static content when JavaScript is off. They share `interaction.css` within this sandbox, with `rule-series.css` and `chromatic.js` for the new color experiments; no new component framework is proposed.
 
 ## Ideas to Explore Next
 
 - Apply `DESIGN.md` and `kit/` to a real website, poster, or illustration series; promote only what proves genuinely reusable into `kit/`.
-- Explore further distinct rules (cellular automata, packing or tiling, for example), and compare which forms are worth developing into original artworks. Try color studies on a calibrated display or as physical swatches before drawing perceptual conclusions.
+- Networks are parked. Explore further distinct rules (cellular automata, packing or tiling, for example), and compare which forms are worth developing into original artworks. Try color studies on a calibrated display or as physical swatches before drawing perceptual conclusions.
 - Review the original identity and poster studies, develop Thai–Latin typography specimens and original project art direction. Compare independent AI designs with and without the brief and kit on a real task.

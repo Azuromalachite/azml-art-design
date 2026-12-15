@@ -2,7 +2,15 @@
 
 I like thinking of color as a **phenomenon** — light, refraction, iridescence, paper, pigment, and atmosphere — rather than a rigid set of brand colors.
 
-These are favorite starting swatches to reach for, not permanent limits. Every piece gets to choose its own chromatic world.
+These are favorite starting swatches for editorial work, not permanent limits. Every piece gets to choose its own chromatic world.
+
+## Three independent families
+
+- **Editorial:** curated atmosphere, narrative and readability. The stable studio tokens below are editorial starting points.
+- **Scientific:** data semantics, accuracy and accessibility; see [scientific color](scientific-color.md). White grounds and quiet typography are useful defaults, not a requirement for every figure.
+- **Artistic:** expressive, rule-generated and material-inspired color; see [artistic color](artistic-color.md). Saturation and darkness are freely chosen for the piece.
+
+[Chromatic worlds](../studies/palette-explorer.html) compares these families and their visual relationships. A common composition language does not require a common color palette.
 
 ## Paper & Ink Base
 
@@ -27,7 +35,7 @@ Gentle, understated warmth — good for character, narrative, and light humor.
 | Warm Cream | `#FDF4E8` | Soft paper warmth |
 | Soft Coral | `#E9A99E` | Optional muted coral / terracotta lift |
 
-## Optical & Material Accents
+## Muted Editorial Optical & Material Accents
 
 Atmospheric hues that pair well with paper/ink or shift into monochrome, duotone, and spectral studies.
 
