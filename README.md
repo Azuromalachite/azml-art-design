@@ -28,3 +28,9 @@ Posters · Visual identity · Scientific publishing · Molecular art · Generati
 This foundation is proposed, not a finalized brand identity. Project-specific design choices, artistic freedom and accessibility remain essential. No finalized logo, third-party artwork or font files are included.
 
 Technical token checks: `node tools/check-tokens.mjs` (Node 18+). Aesthetic decisions require human review.
+
+## Practice pilots — v0.1.0 draft
+
+- [Scientific publishing system](practice/scientific-publishing/README.md): figure recipes, Matplotlib style, multipanel figure, graphical abstract, manuscript scaffold and export contract.
+- [Poster system](practice/posters/README.md): scientific A0 portrait/landscape and editorial A2 portrait templates, layout and print checklist.
+- [Practice verification receipt](docs/pub-pst-validation.md): deterministic SVG generation and geometry checks. Visual and production QA remain pending.
