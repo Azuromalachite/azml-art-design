@@ -14,6 +14,10 @@ A personal archive of the art, design, references, books, palettes, and typograp
   - [kit/templates/editorial-page.html](kit/templates/editorial-page.html) — clean editorial web page starter
   - [kit/templates/poster-a2.svg](kit/templates/poster-a2.svg) — editable A2 modular poster starter
 
+## Production tools
+
+- [Optional CLI and release review](tools/) — context, preview, optical SVG export and technical checks. Creative judgment remains human.
+
 ## Studio Studies
 
 - [studies/](studies/) — experimental mark sketches and poster studies (a visual sandbox separate from `kit/`)
