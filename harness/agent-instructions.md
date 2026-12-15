@@ -1,6 +1,6 @@
 # AZML agent design instructions — HAR-R01
 
-Draft v0.1.0. This is the shared human-readable production workflow, not yet a CLI, installed agent skill, or runtime enforcement layer.
+Draft v0.1.0. This is the shared human-readable production workflow, complemented by the repository-local CLI and skill recipes described in README.md; not an installed agent integration or mandatory enforcement layer.
 
 ## 1. Resolve context before making
 
@@ -38,4 +38,4 @@ Supply source and outputs, version, limitations, and decisions requiring review.
 
 If a path is unavailable in a downstream project, explicitly say which context is missing; do not invent a standard.
 
-HAR-R02–04 (CLI, agent skills, executable design constraints) are not implemented here. This initial instruction layer is intended for piloting before abstraction.
+HAR-R02–04 now have an initial implementation in [the harness](README.md). Use the relevant profile; its checks are opt-in, scoped to metadata and file integrity, and remain candidates pending real-project pilots.
