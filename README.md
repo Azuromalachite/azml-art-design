@@ -16,6 +16,8 @@ A personal archive of the art, design, references, books, palettes, and typograp
 ## Studio Studies
 
 - [studies/](studies/) — experimental mark sketches and poster studies (a visual sandbox separate from `kit/`)
+- [From rule to form](studies/from-rule-to-form.html) — interactive geometric study
+- [Living collections](studies/living-collections.html) — live interface study
 
 ## Collections
 
