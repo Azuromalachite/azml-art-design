@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color in context — AZML</title><link rel="stylesheet" href="../kit/tokens.css"><link rel="stylesheet" href="interaction.css"><link rel="stylesheet" href="rule-series.css"></head><body><main>
+<header><a href="from-rule-to-form.html">AZML / From rule to form</a><span class="meta">STUDIO STUDIES / RULE SERIES</span></header>
+<h1>Color in context.</h1><p class="lead">A color is never seen alone. Compare the same opaque mark against different surroundings, then deliberately introduce transparency.</p>
+<section class="split"><figure><svg class="plate" viewBox="0 0 480 300" role="img" aria-labelledby="plate-title plate-desc"><title id="plate-title">Identical colors on different grounds</title><desc id="plate-desc">Two identical opaque lavender squares sit on deep steel and cream grounds.</desc><g id="art"><rect x="20" y="20" width="220" height="260" fill="#294D68"/><rect x="240" y="20" width="220" height="260" fill="#FDF4E8"/><rect x="96" y="116" width="68" height="68" fill="#A395B7"/><rect x="316" y="116" width="68" height="68" fill="#A395B7"/></g></svg><figcaption class="meta" id="caption">ADJACENCY / IDENTICAL OPAQUE TARGETS</figcaption></figure>
+<div><div id="controls" hidden>
+<fieldset><legend class="meta">CHOOSE A STUDY</legend><div class="segment"><label><input type="radio" name="mode" value="adjacency" checked> Adjacency</label><label><input type="radio" name="mode" value="transparency"> Transparency</label></div></fieldset>
+<label for="left">Left ground</label><select id="left" class="full"><option value="#202E32">Ink · #202E32</option><option value="#294D68" selected>Deep steel · #294D68</option><option value="#A8C4D7">Dusty blue · #A8C4D7</option><option value="#FDF4E8">Cream · #FDF4E8</option><option value="#E9A99E">Coral · #E9A99E</option><option value="#79A69A">Teal · #79A69A</option><option value="#A395B7">Lavender · #A395B7</option><option value="#FFFFFF">White · #FFFFFF</option></select>
+<label for="right">Right ground</label><select id="right" class="full"><option value="#202E32">Ink · #202E32</option><option value="#294D68">Deep steel · #294D68</option><option value="#A8C4D7">Dusty blue · #A8C4D7</option><option value="#FDF4E8" selected>Cream · #FDF4E8</option><option value="#E9A99E">Coral · #E9A99E</option><option value="#79A69A">Teal · #79A69A</option><option value="#A395B7">Lavender · #A395B7</option><option value="#FFFFFF">White · #FFFFFF</option></select>
+<label for="target">Shared mark</label><select id="target" class="full"><option value="#202E32">Ink · #202E32</option><option value="#294D68">Deep steel · #294D68</option><option value="#A8C4D7">Dusty blue · #A8C4D7</option><option value="#FDF4E8">Cream · #FDF4E8</option><option value="#E9A99E">Coral · #E9A99E</option><option value="#79A69A">Teal · #79A69A</option><option value="#A395B7" selected>Lavender · #A395B7</option><option value="#FFFFFF">White · #FFFFFF</option></select>
+<div id="alpha-control" hidden><label for="alpha">Opacity <output id="alpha-value" for="alpha">60%</output></label><input id="alpha" type="range" min="0" max="100" step="1" value="60"></div>
+<div class="controls"><button id="swap">Swap grounds</button><button id="equal">Match grounds</button><button id="reset">Reset</button></div>
+<p class="meta" role="status" id="status"></p>
+</div><noscript><p>Both squares have the same opaque digital color (#A395B7). Different backgrounds can affect how they appear. Enable JavaScript to change grounds or compare transparency.</p></noscript></div></section>
+<section><h2 id="explanation-title">Same color, different context</h2><p id="explanation">Both targets have the same encoded sRGB fill. Any perceived difference is not caused by changing the target color. Match the grounds for a comparison.</p><p class="rule" id="values">Left target: #A395B7 · Right target: #A395B7</p><p>This is an exploratory screen study, not a calibrated psychophysical experiment. Display settings, ambient light and individual vision affect perception. The transparency estimate uses ordinary encoded sRGB channel interpolation for opaque backgrounds, not pigment mixing, iridescence, or a spectral model.</p></section>
+<script>
+function colorStudy(mode,a,b,c,alpha){
+ const rect=(x,y,width,height,fill,opacity)=>({tag:"rect",x,y,width,height,fill,...(opacity===undefined?{}:{"fill-opacity":opacity})});
+ if(mode==="adjacency")return [rect(20,20,220,260,a),rect(240,20,220,260,b),rect(96,116,68,68,c),rect(316,116,68,68,c)];
+ return [rect(20,20,220,260,a),rect(240,20,220,260,b),rect(96,116,68,68,c,alpha),rect(316,116,68,68,c,alpha)];
+}
+function composite(fg,bg,alpha){const chan=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return "#"+chan(fg).map((v,i)=>Math.round(alpha*v+(1-alpha)*chan(bg)[i]).toString(16).padStart(2,"0")).join("").toUpperCase()}
+const $ = id => document.getElementById(id);
+function render(group, shapes) {
+  const fragment = document.createDocumentFragment();
+  for (const {tag, ...attrs} of shapes) {
+    const shape = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k,v] of Object.entries(attrs)) shape.setAttribute(k,String(v));
+    fragment.append(shape);
+  }
+  group.replaceChildren(fragment);
+}
+const radios=[...document.querySelectorAll('input[name="mode"]')],left=$('left'),right=$('right'),target=$('target'),alpha=$('alpha');
+function draw(){
+ const mode=radios.find(r=>r.checked).value,a=left.value,b=right.value,c=target.value,t=Number(alpha.value)/100,adj=mode==='adjacency';
+ render($('art'),colorStudy(mode,a,b,c,t));
+ $('alpha-control').hidden=adj;$('alpha-value').value=alpha.value+'%';
+ const l=adj?c:composite(c,a,t),r=adj?c:composite(c,b,t);
+ $('plate-title').textContent=adj?'Identical colors on different grounds':'Same translucent foreground over different grounds';
+ $('plate-desc').textContent='Left ground '+a+', right ground '+b+', shared mark '+c+(adj?', opaque.':', opacity '+alpha.value+' percent.');
+ $('caption').textContent=adj?'ADJACENCY / IDENTICAL OPAQUE TARGETS':'TRANSPARENCY / SAME FOREGROUND AND OPACITY';
+ $('explanation-title').textContent=adj?'Same color, different context':'Same foreground, different composite';
+ $('explanation').textContent=adj?'Both targets have the same encoded sRGB fill. Any perceived difference is not caused by changing the target color. Match the grounds for a comparison.':'The shared translucent mark is composited over each ground. Now the resulting encoded colors can differ. The values below are channel-interpolation estimates, not sampled display pixels.';
+ $('values').textContent=(adj?'Left target: ':'Left estimate: ')+l+(adj?' · Right target: ':' · Right estimate: ')+r;
+ $('status').textContent=(adj?'Opaque targets: ':'Composite estimates: ')+l+' / '+r;
+}
+radios.forEach(r=>r.addEventListener('change',draw));[left,right,target].forEach(e=>e.addEventListener('change',draw));alpha.addEventListener('input',draw);
+$('swap').addEventListener('click',()=>{[left.value,right.value]=[right.value,left.value];draw()});
+$('equal').addEventListener('click',()=>{right.value=left.value;draw()});
+$('reset').addEventListener('click',()=>{radios.forEach(r=>r.checked=r.value==='adjacency');left.value='#294D68';right.value='#FDF4E8';target.value='#A395B7';alpha.value='60';draw()});
+draw();$('controls').hidden=false;
+</script><footer><a href="from-rule-to-form.html">01 / Phyllotaxis</a><a href="rule-atlas.html">02–05 / Rule atlas</a><a href="color-context.html">06–07 / Color in context</a><a href="living-collections.html">Living collections</a></footer></main></body></html>
