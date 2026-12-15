@@ -153,6 +153,10 @@
       transition: transform 140ms ease;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .chip { transition: none; }
+    }
+
     .swatch:hover .chip {
       transform: translateY(-2px);
     }
@@ -253,6 +257,8 @@
     }
 
     @media (max-width: 760px) {
+      .topbar { flex-wrap: wrap; }
+      .space-row { grid-template-columns: minmax(0, 90px) 44px 1fr; gap: var(--space-sm); }
       .hero,
       .section-head,
       .type-grid {
@@ -278,7 +284,7 @@
       <figure class="hero-figure" style="margin:0">
         <svg viewBox="0 0 400 300" role="img" aria-label="Modular grid with layered optical circles illustrating order and atmospheric variation">
           <!-- Quiet underlying Swiss-informed grid -->
-          <g stroke="#C7CDC9" stroke-width="0.6" opacity="0.75">
+          <g stroke="var(--line)" stroke-width="0.6" opacity="0.75">
             <line x1="80" y1="20" x2="80" y2="280"/>
             <line x1="160" y1="20" x2="160" y2="280"/>
             <line x1="240" y1="20" x2="240" y2="280"/>
@@ -288,16 +294,16 @@
             <line x1="20" y1="225" x2="380" y2="225"/>
           </g>
           <!-- Optical translucent fields -->
-          <circle cx="152" cy="146" r="78" fill="#A8C4D7" opacity="0.55"/>
-          <circle cx="222" cy="136" r="68" fill="#79A69A" opacity="0.48"/>
-          <circle cx="206" cy="186" r="56" fill="#A395B7" opacity="0.46"/>
-          <circle cx="264" cy="176" r="34" fill="#E9A99E" opacity="0.58"/>
+          <circle cx="152" cy="146" r="78" fill="var(--dusty-blue)" opacity="0.55"/>
+          <circle cx="222" cy="136" r="68" fill="var(--material-teal)" opacity="0.48"/>
+          <circle cx="206" cy="186" r="56" fill="var(--spectral-lavender)" opacity="0.46"/>
+          <circle cx="264" cy="176" r="34" fill="var(--soft-coral)" opacity="0.58"/>
           <!-- Controlled modular accents -->
-          <rect x="76" y="71" width="8" height="8" fill="#202E32"/>
-          <rect x="236" y="146" width="8" height="8" fill="#294D68"/>
-          <rect x="316" y="221" width="8" height="8" fill="#202E32"/>
-          <circle cx="160" cy="225" r="3.5" fill="#202E32"/>
-          <circle cx="320" cy="75" r="3.5" fill="#526267"/>
+          <rect x="76" y="71" width="8" height="8" fill="var(--ink)"/>
+          <rect x="236" y="146" width="8" height="8" fill="var(--accent)"/>
+          <rect x="316" y="221" width="8" height="8" fill="var(--ink)"/>
+          <circle cx="160" cy="225" r="3.5" fill="var(--ink)"/>
+          <circle cx="320" cy="75" r="3.5" fill="var(--muted)"/>
         </svg>
       </figure>
     </div>
@@ -308,32 +314,34 @@
         <h2>Color as phenomenon</h2>
       </div>
 
+      <p class="meta" id="copy-status" role="status" aria-live="polite">Select a swatch to copy its hex value.</p>
+
       <div class="palette-group">
         <h3>Paper &amp; ink base</h3>
         <div class="swatches">
-          <button class="swatch" data-hex="#F9F8F4"><div class="chip" style="background:#F9F8F4"></div><span class="swatch-name">Warm Paper</span><span class="swatch-hex">#F9F8F4</span></button>
-          <button class="swatch" data-hex="#FFFFFF"><div class="chip" style="background:#FFFFFF"></div><span class="swatch-name">Crisp White</span><span class="swatch-hex">#FFFFFF</span></button>
-          <button class="swatch" data-hex="#202E32"><div class="chip" style="background:#202E32"></div><span class="swatch-name">Deep Ink</span><span class="swatch-hex">#202E32</span></button>
-          <button class="swatch" data-hex="#526267"><div class="chip" style="background:#526267"></div><span class="swatch-name">Muted Slate</span><span class="swatch-hex">#526267</span></button>
-          <button class="swatch" data-hex="#C7CDC9"><div class="chip" style="background:#C7CDC9"></div><span class="swatch-name">Hairline</span><span class="swatch-hex">#C7CDC9</span></button>
-          <button class="swatch" data-hex="#294D68"><div class="chip" style="background:#294D68"></div><span class="swatch-name">Deep Steel</span><span class="swatch-hex">#294D68</span></button>
+          <button class="swatch" data-token="--paper"><div class="chip" style="background:var(--paper)"></div><span class="swatch-name">Warm Paper</span><span class="swatch-hex">#F9F8F4</span></button>
+          <button class="swatch" data-token="--white"><div class="chip" style="background:var(--white)"></div><span class="swatch-name">Crisp White</span><span class="swatch-hex">#FFFFFF</span></button>
+          <button class="swatch" data-token="--ink"><div class="chip" style="background:var(--ink)"></div><span class="swatch-name">Deep Ink</span><span class="swatch-hex">#202E32</span></button>
+          <button class="swatch" data-token="--muted"><div class="chip" style="background:var(--muted)"></div><span class="swatch-name">Muted Slate</span><span class="swatch-hex">#526267</span></button>
+          <button class="swatch" data-token="--line"><div class="chip" style="background:var(--line)"></div><span class="swatch-name">Hairline</span><span class="swatch-hex">#C7CDC9</span></button>
+          <button class="swatch" data-token="--accent"><div class="chip" style="background:var(--accent)"></div><span class="swatch-name">Deep Steel</span><span class="swatch-hex">#294D68</span></button>
         </div>
       </div>
 
       <div class="palette-group">
         <h3>Editorial illustration</h3>
         <div class="swatches">
-          <button class="swatch" data-hex="#A8C4D7"><div class="chip" style="background:#A8C4D7"></div><span class="swatch-name">Dusty Blue</span><span class="swatch-hex">#A8C4D7</span></button>
-          <button class="swatch" data-hex="#FDF4E8"><div class="chip" style="background:#FDF4E8"></div><span class="swatch-name">Warm Cream</span><span class="swatch-hex">#FDF4E8</span></button>
-          <button class="swatch" data-hex="#E9A99E"><div class="chip" style="background:#E9A99E"></div><span class="swatch-name">Soft Coral</span><span class="swatch-hex">#E9A99E</span></button>
+          <button class="swatch" data-token="--dusty-blue"><div class="chip" style="background:var(--dusty-blue)"></div><span class="swatch-name">Dusty Blue</span><span class="swatch-hex">#A8C4D7</span></button>
+          <button class="swatch" data-token="--cream"><div class="chip" style="background:var(--cream)"></div><span class="swatch-name">Warm Cream</span><span class="swatch-hex">#FDF4E8</span></button>
+          <button class="swatch" data-token="--soft-coral"><div class="chip" style="background:var(--soft-coral)"></div><span class="swatch-name">Soft Coral</span><span class="swatch-hex">#E9A99E</span></button>
         </div>
       </div>
 
       <div class="palette-group">
         <h3>Optical &amp; material accents</h3>
         <div class="swatches">
-          <button class="swatch" data-hex="#79A69A"><div class="chip" style="background:#79A69A"></div><span class="swatch-name">Material Teal</span><span class="swatch-hex">#79A69A</span></button>
-          <button class="swatch" data-hex="#A395B7"><div class="chip" style="background:#A395B7"></div><span class="swatch-name">Spectral Lavender</span><span class="swatch-hex">#A395B7</span></button>
+          <button class="swatch" data-token="--material-teal"><div class="chip" style="background:var(--material-teal)"></div><span class="swatch-name">Material Teal</span><span class="swatch-hex">#79A69A</span></button>
+          <button class="swatch" data-token="--spectral-lavender"><div class="chip" style="background:var(--spectral-lavender)"></div><span class="swatch-name">Spectral Lavender</span><span class="swatch-hex">#A395B7</span></button>
         </div>
       </div>
     </section>
@@ -390,12 +398,12 @@
       </div>
 
       <div class="space-scale">
-        <div class="space-row"><span class="meta">--space-xs</span><span class="meta">4px</span><div class="space-bar" style="width:4px"></div></div>
-        <div class="space-row"><span class="meta">--space-sm</span><span class="meta">8px</span><div class="space-bar" style="width:8px"></div></div>
-        <div class="space-row"><span class="meta">--space-md</span><span class="meta">16px</span><div class="space-bar" style="width:16px"></div></div>
-        <div class="space-row"><span class="meta">--space-lg</span><span class="meta">24px</span><div class="space-bar" style="width:24px"></div></div>
-        <div class="space-row"><span class="meta">--space-xl</span><span class="meta">40px</span><div class="space-bar" style="width:40px"></div></div>
-        <div class="space-row"><span class="meta">--space-xxl</span><span class="meta">64px</span><div class="space-bar" style="width:64px"></div></div>
+        <div class="space-row"><span class="meta">--space-xs</span><span class="meta"><span data-space="--space-xs"></span></span><div class="space-bar" style="width:var(--space-xs)"></div></div>
+        <div class="space-row"><span class="meta">--space-sm</span><span class="meta"><span data-space="--space-sm"></span></span><div class="space-bar" style="width:var(--space-sm)"></div></div>
+        <div class="space-row"><span class="meta">--space-md</span><span class="meta"><span data-space="--space-md"></span></span><div class="space-bar" style="width:var(--space-md)"></div></div>
+        <div class="space-row"><span class="meta">--space-lg</span><span class="meta"><span data-space="--space-lg"></span></span><div class="space-bar" style="width:var(--space-lg)"></div></div>
+        <div class="space-row"><span class="meta">--space-xl</span><span class="meta"><span data-space="--space-xl"></span></span><div class="space-bar" style="width:var(--space-xl)"></div></div>
+        <div class="space-row"><span class="meta">--space-xxl</span><span class="meta"><span data-space="--space-xxl"></span></span><div class="space-bar" style="width:var(--space-xxl)"></div></div>
       </div>
     </section>
 
@@ -406,13 +414,26 @@
   </main>
 
   <script>
+    const styles = getComputedStyle(document.documentElement);
+    const status = document.getElementById('copy-status');
+    document.querySelectorAll('[data-space]').forEach((el) => {
+      el.textContent = styles.getPropertyValue(el.dataset.space).trim();
+    });
     document.querySelectorAll('.swatch').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const hex = btn.dataset.hex;
-        const label = btn.querySelector('.swatch-hex');
-        if (navigator.clipboard) navigator.clipboard.writeText(hex);
-        label.textContent = 'Copied ' + hex;
-        setTimeout(() => { label.textContent = hex; }, 1100);
+      const label = btn.querySelector('.swatch-hex');
+      const hex = styles.getPropertyValue(btn.dataset.token).trim();
+      label.textContent = hex || 'Token unavailable';
+      btn.addEventListener('click', async () => {
+        if (!hex || !navigator.clipboard?.writeText) {
+          status.textContent = hex ? 'Clipboard unavailable. Select and copy ' + hex + ' manually.' : 'Color token unavailable.';
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(hex);
+          status.textContent = 'Copied ' + hex;
+        } catch {
+          status.textContent = 'Could not copy. Select and copy ' + hex + ' manually.';
+        }
       });
     });
   </script>
