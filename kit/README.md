@@ -14,3 +14,7 @@ Reusable assets for building websites, posters, and graphics in the AZML style â
 - **Local clipboard:** If a browser blocks clipboard access on `file://`, `specimen.html` falls back gracefully so you can copy the displayed hex directly.
 - **Poster guides:** The `#grid-guides` layer in `poster-a2.svg` is hidden by default (`display="none"`). Unhide it while composing in Figma/Illustrator/Inkscape, and hide it again before exporting.
 - **Using the web starter:** Copy `tokens.css` alongside `editorial-page.html` (or update the `<link>` path).
+
+## Related experiments
+
+The [living interface study](../studies/living-collections.html) and [From rule to form](../studies/from-rule-to-form.html) use these tokens without adding dependencies. They live in `studies/` until real use justifies promoting a pattern into the kit.
