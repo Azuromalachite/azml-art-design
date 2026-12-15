@@ -27,3 +27,7 @@ Selected new columns (2026):
 - [Crameri, Shephard & Heron, The misuse of colour in science communication (2020)](https://doi.org/10.1038/s41467-020-19160-7)
 
 Treat these as reading leads, not a claim that every article has been read in full. Source titles and links checked 15 December 2026.
+
+## Reading to practice
+
+[Scientific figure review](../style/figure-review.md) records access levels and a proposed AZML inspection sequence. Full journal article bodies were not accessible in the 15 December review; the notes distinguish publisher guidance, summaries, metadata and our own proposals.

@@ -14,7 +14,7 @@ node tools/azml.mjs check --project ./my-film --release yes
 
 - Context emits the actual brief and medium-specific references. Scientific palettes are independent of artistic palettes.
 - Preview serves the repository's study, kit, style and collection files on loopback only; no browser is opened automatically.
-- Export currently supports the full 36 × 20 optical field (film, stack or grating). It uses the existing optical model, not a copied algorithm. The SVG is editable, has explicit millimeter dimensions, embedded settings and a companion manifest with SHA-256, source and clipping count. The default 216 × 100 mm preserves the field aspect ratio. No timestamps or random identifiers in the artwork. Output must be a new directory. Other study exporters are future work.
+- Optical export supports the full 36 × 20 optical field (film, stack or grating). It uses the existing optical model, not a copied algorithm. The SVG is editable, has explicit millimeter dimensions, embedded settings and a companion manifest with SHA-256, source and clipping count. The default 216 × 100 mm preserves the field aspect ratio. No timestamps or random identifiers in the artwork. Output must be a new directory. The additional exporters below reuse browser geometry.
 - Check inspects the explicit manifest, declared asset paths/hashes, SVG root dimensions, studio token agreement, scientific encoding declarations and optical replay. It does not run external project code. Draft gaps are notes; structural failures are errors. It does not parse general XML, verify external URLs or certify licenses or accessibility.
 - Review prints the current fingerprint and human checklist. It does not approve anything or modify the manifest. After actual review, set status to release-candidate and complete review claims first, run review again, then enter the fingerprint. Release checks reject stale fingerprints and changed assets. A fingerprint binds declarations, not the identity of a reviewer or the truth of their claims.
 
@@ -25,3 +25,26 @@ Export generates an example, initially with unresolved rights and all reviews no
 See [governance](governance.md) for the distinction between objective checks and human review. No fixed palette, aesthetic scoring, automatic publication or release approval.
 
 Run the optional tests with `node --test tools/core.test.mjs`. The CLI integration test uses a temporary directory and synthetic review declarations, not real approvals.
+
+## Editable study exports
+
+Every command takes `--out NEW_DIRECTORY` and optionally `--width-mm`. Defaults match the browser study parameters. Outputs are artwork plates (not full web pages or chart legends), with native SVG shapes and embedded settings, companion manifests, and no external CSS. The comparison export places two fields side by side with a 20-unit gap.
+
+| Study | Specific options (examples) |
+|---|---|
+| phyllotaxis | --stage 4 --angle 137.5 |
+| permutation | --shift 2 |
+| intervals | --increment 23 |
+| branching | --angle 29 |
+| fields | --wavelength 78 |
+| color-context | --mode transparency --left '#294D68' --right '#FDF4E8' --target '#A395B7' --opacity 60 |
+| chromatic-worlds | --left systematic --right spectral |
+
+Phyllotaxis, permutation and fields also accept `--palette systematic|spectral|mineral|nocturnal`, `--mechanism discrete|cycle|hue|original`, `--phase 0`, `--saturation 85`, `--ground light|dark`. Chromatic worlds uses palette names in left/right (including original), shared mechanism (without original), phase and saturation. Inactive color options behave as in the browser. Interval and branching retain their original colors. Unknown options and out-of-range settings are rejected.
+
+```bash
+node tools/azml.mjs export --study fields --wavelength 78 --palette spectral --mechanism cycle --phase 25 --out ./field
+node tools/azml.mjs check --project ./field
+```
+
+Replaying a generated manifest checks the combined digest of the shared engines, serializer and tokens, plus the reconstructed SVG bytes. Changing the master intentionally requires creating a new derived asset with honest provenance rather than claiming an exact generated replay. Review fingerprints remain declarations, not approval. Scientific context now includes [figure review](../style/figure-review.md).
