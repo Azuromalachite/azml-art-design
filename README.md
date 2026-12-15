@@ -13,6 +13,10 @@ A personal archive of the art, design, references, books, palettes, and typograp
   - [kit/templates/editorial-page.html](kit/templates/editorial-page.html) — clean editorial web page starter
   - [kit/templates/poster-a2.svg](kit/templates/poster-a2.svg) — editable A2 modular poster starter
 
+## Studio Studies
+
+- [studies/](studies/) — experimental mark sketches and poster studies (a visual sandbox separate from `kit/`)
+
 ## Collections
 
 - [Artists & studios](collections/artists-and-studios.md) — visual influences, what draws me to each, and what I leave behind

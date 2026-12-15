@@ -10,6 +10,6 @@ This is a **personal art & design curation archive and lightweight studio kit** 
 
 ## Editing This Repo
 
-- **Stay lightweight and practical.** Keep `collections/` and `style/` as clean Markdown, and keep `kit/` limited to genuinely reusable assets (tokens, visual specimens, editable templates) — no validation receipts, planted-defect scripts, tracking bundle IDs, or scientific-publishing boilerplate.
+- **Stay lightweight and practical.** Keep `collections/` and `style/` as clean Markdown, keep `kit/` limited to stable reusable assets (tokens, live specimen, clean starters), and put experimental visual sketches in `studies/` — no validation receipts, planted-defect scripts, tracking bundle IDs, or scientific-publishing boilerplate.
 - **Keep tokens in sync.** If you change a color, font stack, or spacing value, update `kit/tokens.json`, `kit/tokens.css`, and the notes in `style/` together.
 - **Public repo hygiene.** Link out to external artworks, archives, and Google Fonts rather than committing copyrighted images, font binaries, or private personal notes.

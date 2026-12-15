@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="440mm" viewBox="0 0 420 440" role="img" aria-labelledby="title description">
+  <title id="title">AZML identity studies</title>
+  <desc id="description">Three unapproved black and white mark studies with wordmark and small-scale examples.</desc>
+  <rect width="420" height="440" fill="#F9F8F4" />
+  <g font-family="Instrument Sans, Arial, sans-serif">
+    <text x="24" y="27" font-size="5" fill="#526267" font-family="Fragment Mono, monospace" letter-spacing=".4">AZML / IDENTITY STUDIES</text>
+    <path d="M24 34L396 34" stroke="#C7CDC9" stroke-width="0.4" fill="none" />
+    <text x="24" y="62" font-size="18" fill="#202E32">Three directions, one practice.</text>
+    <text x="24" y="79" font-size="7" fill="#526267">Unapproved explorations · monochrome first</text>
+    <path d="M24 112L396 112" stroke="#C7CDC9" stroke-width="0.4" fill="none" />
+    <text x="24" y="126" font-size="5" fill="#526267" font-family="Fragment Mono, monospace" letter-spacing=".4">01 / LETTER FORM</text>
+    <g transform="translate(30 139) scale(.8)">
+      <g fill="none" stroke="#202E32" stroke-width="4.3" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M1 40L20 1L39 40M10 23H30" />
+        <path d="M49 3H84L49 39H84" />
+      </g>
+    </g>
+    <text x="129" y="160" font-size="20" fill="#202E32" font-weight="500" letter-spacing="2.2">AZML</text>
+    <text x="246" y="149" font-size="8" fill="#202E32" font-weight="500">A–Z fragment</text>
+    <text x="246" y="162" font-size="6.5" fill="#526267">Letter-led / compact</text>
+    <g transform="translate(370 139) scale(.23)">
+      <g fill="none" stroke="#202E32" stroke-width="4.3" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M1 40L20 1L39 40M10 23H30" />
+        <path d="M49 3H84L49 39H84" />
+      </g>
+    </g>
+    <path d="M24 206L396 206" stroke="#C7CDC9" stroke-width="0.4" fill="none" />
+    <text x="24" y="220" font-size="5" fill="#526267" font-family="Fragment Mono, monospace" letter-spacing=".4">02 / INTERVAL</text>
+    <g transform="translate(30 233) scale(.8)">
+      <g fill="#202E32">
+        <path d="M0 0H11V32H0Z M16 8H27V40H16Z M32 16H43V48H32Z M48 0H59V32H48Z" />
+      </g>
+    </g>
+    <text x="129" y="254" font-size="20" fill="#202E32" font-weight="500" letter-spacing="2.2">AZML</text>
+    <text x="246" y="243" font-size="8" fill="#202E32" font-weight="500">Rhythm and interruption</text>
+    <text x="246" y="256" font-size="6.5" fill="#526267">Modular / variable</text>
+    <g transform="translate(370 233) scale(.23)">
+      <g fill="#202E32">
+        <path d="M0 0H11V32H0Z M16 8H27V40H16Z M32 16H43V48H32Z M48 0H59V32H48Z" />
+      </g>
+    </g>
+    <path d="M24 300L396 300" stroke="#C7CDC9" stroke-width="0.4" fill="none" />
+    <text x="24" y="314" font-size="5" fill="#526267" font-family="Fragment Mono, monospace" letter-spacing=".4">03 / FIELD</text>
+    <g transform="translate(30 327) scale(.8)">
+      <g fill="none" stroke="#202E32" stroke-width="3.5">
+        <path d="M0 24C0 10 11 0 24 0S48 10 48 24S37 48 24 48S0 38 0 24Z" />
+        <path d="M24 0C12 12 12 36 24 48M24 0C36 12 36 36 24 48M0 24H48" />
+      </g>
+    </g>
+    <text x="129" y="348" font-size="20" fill="#202E32" font-weight="500" letter-spacing="2.2">AZML</text>
+    <text x="246" y="337" font-size="8" fill="#202E32" font-weight="500">Section and variation</text>
+    <text x="246" y="350" font-size="6.5" fill="#526267">Organic / structural</text>
+    <g transform="translate(370 327) scale(.23)">
+      <g fill="none" stroke="#202E32" stroke-width="3.5">
+        <path d="M0 24C0 10 11 0 24 0S48 10 48 24S37 48 24 48S0 38 0 24Z" />
+        <path d="M24 0C12 12 12 36 24 48M24 0C36 12 36 36 24 48M0 24H48" />
+      </g>
+    </g>
+    <path d="M24 404L396 404" stroke="#C7CDC9" stroke-width="0.4" fill="none" />
+    <text x="24" y="421" font-size="5" fill="#526267" font-family="Fragment Mono, monospace" letter-spacing=".4">REVIEW: RECOGNITION / SCALE / DISTINCTIVENESS / PERSONAL FIT</text>
+  </g>
+</svg>

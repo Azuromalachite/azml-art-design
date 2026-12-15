@@ -7,3 +7,10 @@ Reusable assets for building websites, posters, and graphics in the AZML style �
 - [specimen.html](specimen.html) — open locally in a browser to see palettes (click to copy hex), typography (including Thai), and spacing rhythm live
 - [templates/editorial-page.html](templates/editorial-page.html) — clean responsive editorial web page starter
 - [templates/poster-a2.svg](templates/poster-a2.svg) — editable A2 (420×594 mm) modular poster starter for Figma, Illustrator, Inkscape, or browser
+
+## Practical Notes
+
+- **Fonts:** `specimen.html` loads Google Fonts for live preview; `editorial-page.html` uses local/system fallbacks by default so you can opt in to web fonts per project. No font binaries are bundled.
+- **Local clipboard:** If a browser blocks clipboard access on `file://`, `specimen.html` falls back gracefully so you can copy the displayed hex directly.
+- **Poster guides:** The `#grid-guides` layer in `poster-a2.svg` is hidden by default (`display="none"`). Unhide it while composing in Figma/Illustrator/Inkscape, and hide it again before exporting.
+- **Using the web starter:** Copy `tokens.css` alongside `editorial-page.html` (or update the `<link>` path).
