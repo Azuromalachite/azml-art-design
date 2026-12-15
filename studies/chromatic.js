@@ -133,11 +133,11 @@ const AZMLColor = (() => {
  function chromatic(palette, mode, coordinate, phase, saturation){
  const wrap=x=>((x%1)+1)%1;
  const t=wrap(coordinate+phase/360);
- const p=t*palette.length,i=Math.floor(p)%palette.length,f=p-Math.floor(p);
+ const p=t*palette.length,i=Math.floor(p+1e-9)%palette.length,f=p-Math.floor(p);
  const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
  if(mode==="discrete")return palette[i];
  if(mode==="hue"){const h=t*360,L=48+13*Math.sin(2*Math.PI*t);const s=saturation/100,l=L/100,a=s*Math.min(l,1-l);return "#"+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")}).join("").toUpperCase()}
- const a=rgb(palette[i]),b=rgb(palette[(i+1)%palette.length]);
+ const j0=Math.floor(p)%palette.length,a=rgb(palette[j0]),b=rgb(palette[(j0+1)%palette.length]);
  return "#"+a.map((v,j)=>Math.round(v+(b[j]-v)*f).toString(16).padStart(2,"0")).join("").toUpperCase();
 }
  return {palettes,chromatic};
