@@ -1,0 +1,41 @@
+id	kind	domain	creator	year	title	url	evidence_status	priority	access_hint	application
+VIS01	book	visualization	Claus O. Wilke	2019	Fundamentals of Data Visualization	https://clauswilke.com/dataviz/	verified-page	P0	open text	Distribution, comparison, uncertainty; apply to figure recipes
+VIS02	book	visualization	Nicolas P. Rougier	2021	Scientific Visualization: Python + Matplotlib	https://github.com/rougier/scientific-visualization-book	verified-page	P0	open text and code	Reproducible visual craft; study code before reuse
+VIS03	book	visualization	Tamara Munzner	2014	Visualization Analysis and Design	https://www.cs.ubc.ca/~tmm/vadbook/	lead	P1	book resources	Tasks, encoding, evaluation
+VIS04	book	visualization	Edward R. Tufte	1983	The Visual Display of Quantitative Information	https://www.edwardtufte.com/	lead	P1	book	Graphical integrity and information density
+VIS05	paper	visualization	William S. Cleveland and Robert McGill	1984	Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods	https://doi.org/10.1080/01621459.1984.10478080	verified-metadata	P0	publisher	Encoding accuracy; limits of task-dependent generalization
+VIS06	paper	visualization	Tamara Munzner	2009	A Nested Model for Visualization Design and Validation	https://doi.org/10.1109/TVCG.2009.111	verified-abstract	P0	publisher	Separate domain, abstraction, encoding and algorithm validation
+VIS07	article	visualization	Bang Wong	2010	Design of data figures	https://doi.org/10.1038/nmeth0910-665	verified-page	P0	publisher	Life-science figures; design as research communication
+VIS08	paper	color	Fabio Crameri and Grace E. Shephard and Philip J. Heron	2020	The misuse of colour in science communication	https://doi.org/10.1038/s41467-020-19160-7	verified-abstract	P0	open article	Perceptual distortion and color vision accessibility
+VIS09	paper	visualization	Steven L. Franconeri and Lace M. Padilla and Priti Shah and Jeffrey M. Zacks	2021	The Science of Visual Data Communication: What Works	https://doi.org/10.1177/15291006211051956	verified-abstract	P0	publisher	Attention, comparisons, working memory and audience
+VIS10	article	visualization	Nature Methods	2026	Points of View, anew	https://doi.org/10.1038/s41592-026-03143-5	verified-page	P0	publisher	Relaunched column; follow as reading programme
+GD01	book	graphic-design	Karl Gerstner	1964	Designing Programmes		lead	P0	book	Generative rules; compare editions before citation
+GD02	book	graphic-design	Josef Müller-Brockmann		Grid Systems in Graphic Design		lead	P0	book	Grid as relationships; not a fixed style
+GD03	book	color	Josef Albers	1963	Interaction of Color		lead	P0	book	Perception and optical relationships
+GD04	book	typography	Emil Ruder		Typography: A Manual of Design		lead	P1	book	Typographic structure
+GD05	book	typography	Robert Bringhurst		The Elements of Typographic Style		lead	P1	book	Editorial rhythm and detail
+GD06	book	design-theory	Bruno Munari		Design as Art		lead	P1	book	Art, process and daily phenomena
+GD07	book	design-theory	Kenya Hara		Designing Design		lead	P1	book	Materiality and perception
+GD08	book	identity	Jens Müller		Logo Modernism		lead	P1	book	Geometry and identity history
+GD09	book	design-theory	Victor Papanek		Design for the Real World		lead	P1	book	Ecological and social consequences
+GD10	book	typography	Ellen Lupton		Thinking with Type	https://thinkingwithtype.com/	lead	P0	book resources	Practical type hierarchy
+AI01	lecture	agentic-design	Katie Dill	2026	How to scale intent, quality, and artistry with AI	https://www.youtube.com/watch?v=GLvFTMtw4Jk	verified-transcript	P0	video	Intent, standards, quality and experimentation
+COL01	collection	graphic-design	Graphic Design Reading		Graphic Design Reading	https://readings.design/	verified-page	P0	index	Essays and design theory
+COL02	collection	graphic-design	Design Books		Design Books	https://design-books.com/	lead	P1	index	Bibliography
+COL03	collection	graphic-design	Design Biblioteca		Resource Library	https://designbiblioteca.com/resources/resource-library	lead	P1	index	Curated reading
+COL04	archive	typography	Letterform Archive		Collections	https://letterformarchive.org/collections/	verified-page	P0	archive	Historic artifacts and production processes
+COL05	archive	typography	Fonts In Use		Fonts In Use	https://fontsinuse.com/	lead	P0	archive	Typography in actual contexts
+COL06	archive	graphic-design	People's Graphic Design Archive		People's Graphic Design Archive	https://peoplesgdarchive.org/	lead	P1	archive	Diverse graphic history
+COL07	archive	graphic-design	University of Reading		Typography collections and archives	https://reading.ac.uk/typography/collections-and-archives	lead	P1	archive	Isotype and information design
+COL08	collection	graphic-design	New York Public Library		Graphic design resources	https://libguides.nypl.org/c.php?g=1044614&p=7578620	lead	P1	index	Research directories
+COL09	collection	graphic-design	Yale University Library		Graphic design research guide	https://guides.library.yale.edu/artpractice/graphicdesign	lead	P1	index	Research directories
+SW01	software	visualization	SciencePlots contributors		SciencePlots	https://github.com/garrettj403/SciencePlots	lead	P1	code	Compare styles; don't silently inherit defaults
+SW02	software	visualization	LovelyPlots contributors		LovelyPlots	https://github.com/killiansheriff/LovelyPlots	lead	P1	code	Plot style comparisons
+SW03	software	visualization	tueplots contributors		tueplots	https://github.com/pnkraemer/tueplots	lead	P1	code	Venue-specific configurations
+SW04	software	visualization	figures4papers contributors		figures4papers	https://github.com/ChenLiu-1996/figures4papers	lead	P1	code	Figure preparation
+SW05	software	visualization	Marsilea contributors		Marsilea	https://marsilea.readthedocs.io/	lead	P1	code	Annotated heatmaps
+SW06	software	visualization	patchworklib contributors		patchworklib	https://github.com/ponnhide/patchworklib	lead	P1	code	Panel composition
+SW07	software	color	ggsci contributors		ggsci	https://nanx.me/ggsci/	lead	P1	code	Palette references; test semantic fit
+SW08	software	color	Fabio Crameri		Scientific Colour Maps	https://www.fabiocrameri.ch/colourmaps/	lead	P0	palette library	Perceptual maps; verify version and licence
+STD01	guidance	visualization	Nature		Research Figure Guide	https://research-figure-guide.nature.com/	lead	P0	guidance	Venue-specific checks; reverify on submission
+STD02	guidance	visualization	PLOS Medicine		Figures	https://journals.plos.org/plosmedicine/s/figures	lead	P1	guidance	Venue override; reverify on submission
