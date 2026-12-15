@@ -34,3 +34,10 @@ Technical token checks: `node tools/check-tokens.mjs` (Node 18+). Aesthetic deci
 - [Scientific publishing system](practice/scientific-publishing/README.md): figure recipes, Matplotlib style, multipanel figure, graphical abstract, manuscript scaffold and export contract.
 - [Poster system](practice/posters/README.md): scientific A0 portrait/landscape and editorial A2 portrait templates, layout and print checklist.
 - [Practice verification receipt](docs/pub-pst-validation.md): deterministic SVG generation and geometry checks. Visual and production QA remain pending.
+
+## Knowledge and creative production — v0.1.0 draft
+
+- [Design knowledge base](knowledge/README.md) and [reading register](knowledge/reading-list.tsv)
+- [Agent design workflow](harness/agent-instructions.md)
+- [Critique and anti-patterns](critique/README.md)
+- [Bundle status](docs/kb-har-crt-status.md) and [verification receipt](docs/kb-har-crt-validation.md)
