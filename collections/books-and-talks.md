@@ -46,3 +46,7 @@ Books, essays, and talks that feed how I think about composition, color, typogra
   - Name your point of view and the feeling you want *before* generating anything.
   - Use speed to explore more interesting variations and push further, not to settle for the first pass.
   - Always judge the real output with your own eyes — craft lives in careful editing and refinement.
+
+## Scientific visualization
+
+See the [Nature Points of View and related reading collection](scientific-visualization.md).
