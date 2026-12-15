@@ -2,8 +2,8 @@
   <!-- Warm paper ground -->
   <rect width="420" height="594" fill="#F9F8F4"/>
 
-  <!-- Subtle 4-column modular guides (toggle opacity to 0 before print export) -->
-  <g id="grid-guides" stroke="#C7CDC9" stroke-width="0.35" opacity="0.55">
+  <!-- Subtle 4-column modular guides (hidden by default; remove display="none" to edit, hide before export) -->
+  <g id="grid-guides" display="none" stroke="#C7CDC9" stroke-width="0.35" opacity="0.55">
     <rect x="28" y="28" width="364" height="538" fill="none"/>
     <line x1="119" y1="28" x2="119" y2="566"/>
     <line x1="210" y1="28" x2="210" y2="566"/>
