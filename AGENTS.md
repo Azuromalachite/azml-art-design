@@ -7,3 +7,5 @@ Public repository: do not publish private correspondence, personal stories, unpu
 For scientific graphics, keep evidence truthful: never alter data for aesthetics; use redundant encodings, units, provenance and legibility at intended size. Respect journal requirements. Separate scientific roles from atmospheric palettes.
 
 For tokens run node tools/check-tokens.mjs; technical verification does not judge artistic quality. Report actual checks, blockers, and pending visual QA. Maintain editable assets, versioning and human review. No automatic merge authorization.
+
+For production work, follow [harness/agent-instructions.md](harness/agent-instructions.md); use [the critique rubric](critique/review-rubrics/design-review.md) and report actual checks. Consult [knowledge/README.md](knowledge/README.md) for source status and avoid elevating literature leads or suggested preferences to binding rules. Run node tools/check-knowledge.mjs when editing the register. These draft instructions do not replace project constraints or owner review.
