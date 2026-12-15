@@ -1,10 +1,15 @@
-# Repository Notes for Collaborators & Assistants
+# Repository Notes for Collaborators & AI Agents
 
-This is a **personal art and design curation repository** — a place to collect visual references, books, archives, palettes, typography, and personal style notes. It is **not** a scientific publishing repo, software package, or corporate brand compliance system.
+This is a **personal art & design curation archive and lightweight studio kit** — used both to collect visual references and to pull real tokens/templates when making websites, posters, and graphics in the AZML style. It is **not** a scientific publishing repo or corporate compliance system.
 
-Keep contributions aligned with that spirit:
+## Using This Repo to Design Something
 
-- **Stay lightweight and readable.** Prefer clean Markdown over scripts, build pipelines, validation receipts, BibTeX/TSV databases, or tracking IDs.
-- **Protect nuance in taste.** Note *what specifically* appeals about an artist, studio, or movement (for example, loving Swiss grids and spacing without wanting canonical Swiss palettes, or appreciating Damien Hirst's seriality and specimen display without endorsing everything he makes).
-- **Suggestions, not rules.** Palettes, type choices, and layout instincts are starting points for personal creative work — never rigid rules that override what a specific piece needs.
-- **Public repo hygiene.** Link out to artworks, exhibitions, and archives rather than committing copyrighted images, font binaries, or private personal notes.
+1. Read [DESIGN.md](DESIGN.md) first for the one-shot aesthetic brief, do/don't rules, and medium guidance.
+2. Pull concrete values from [kit/tokens.css](kit/tokens.css) or [kit/tokens.json](kit/tokens.json), and start from [kit/templates/](kit/templates/) when helpful.
+3. Check [collections/artists-and-studios.md](collections/artists-and-studios.md) when you need deeper visual inspiration — pay attention to the nuances (for example, Swiss grids without canonical Swiss palettes, or Damien Hirst's seriality/specimen display specifically).
+
+## Editing This Repo
+
+- **Stay lightweight and practical.** Keep `collections/` and `style/` as clean Markdown, and keep `kit/` limited to genuinely reusable assets (tokens, visual specimens, editable templates) — no validation receipts, planted-defect scripts, tracking bundle IDs, or scientific-publishing boilerplate.
+- **Keep tokens in sync.** If you change a color, font stack, or spacing value, update `kit/tokens.json`, `kit/tokens.css`, and the notes in `style/` together.
+- **Public repo hygiene.** Link out to external artworks, archives, and Google Fonts rather than committing copyrighted images, font binaries, or private personal notes.

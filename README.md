@@ -1,8 +1,17 @@
 # AZML — Art & Design
 
-A personal archive of the art, design, references, books, palettes, and typography I gravitate toward — and a lightweight guide to how I like to make things in my own style.
+A personal archive of the art, design, references, books, palettes, and typography I gravitate toward — paired with a lightweight studio kit for building websites, posters, and graphics, and pointing AI tools at my style.
 
 > *Rigorous systems underneath, sensual atmosphere on top.*
+
+## Start Here (for Projects & AI Tools)
+
+- [DESIGN.md](DESIGN.md) — one-shot style brief for humans and AI tools (aesthetic, do/don't rules, medium briefs, prompt snippet)
+- [Studio kit](kit/) — ready-to-use assets:
+  - [kit/tokens.css](kit/tokens.css) and [kit/tokens.json](kit/tokens.json) — colors, typography stacks, spacing, and layout scale
+  - [kit/specimen.html](kit/specimen.html) — interactive local visual specimen (open in a browser to see swatches, type, and layout rhythm live)
+  - [kit/templates/editorial-page.html](kit/templates/editorial-page.html) — clean editorial web page starter
+  - [kit/templates/poster-a2.svg](kit/templates/poster-a2.svg) — editable A2 modular poster starter
 
 ## Collections
 
@@ -20,4 +29,4 @@ A personal archive of the art, design, references, books, palettes, and typograp
 
 ---
 
-This is a living notebook, not a rigid brand manual. Add references freely, and break any default whenever a project calls for something else.
+A living archive and lightweight studio kit — not a rigid brand manual. Add references freely, pull assets directly into projects, and break defaults whenever a piece asks for something else.

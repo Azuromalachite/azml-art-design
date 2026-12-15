@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AZML — Studio Specimen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Cutive+Mono&family=Fragment+Mono&family=Instrument+Sans:wght@400;500;600&family=Kanit:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--type-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 64px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      font-size: var(--type-small);
+    }
+
+    .meta {
+      font-family: var(--font-mono);
+      font-size: var(--type-meta);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: clamp(32px, 5vw, 64px);
+      align-items: center;
+      padding: clamp(40px, 7vw, 88px) 0;
+    }
+
+    h1 {
+      font-size: clamp(34px, 5.2vw, 56px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 13ch;
+    }
+
+    .lead {
+      font-size: var(--type-lead);
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 42ch;
+      margin: 0;
+    }
+
+    .hero-figure {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--line);
+      background: var(--white);
+      padding: var(--space-md);
+    }
+
+    .hero-figure svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    section {
+      border-top: 1px solid var(--line);
+      padding: var(--space-xl) 0;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(140px, 220px) 1fr;
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+      align-items: baseline;
+    }
+
+    h2 {
+      font-size: var(--type-heading);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    h3 {
+      font-family: var(--font-mono);
+      font-size: var(--type-meta);
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin: 0 0 var(--space-md);
+    }
+
+    .palette-group + .palette-group {
+      margin-top: var(--space-xl);
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .swatch {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+
+    .swatch:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .chip {
+      height: 84px;
+      border: 1px solid rgba(32, 46, 50, 0.12);
+      margin-bottom: var(--space-sm);
+      transition: transform 140ms ease;
+    }
+
+    .swatch:hover .chip {
+      transform: translateY(-2px);
+    }
+
+    .swatch-name {
+      display: block;
+      font-size: var(--type-small);
+      font-weight: 500;
+    }
+
+    .swatch-hex {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: var(--type-meta);
+      color: var(--muted);
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xl) var(--space-xl);
+    }
+
+    .type-card {
+      border-top: 1px solid var(--line);
+      padding-top: var(--space-md);
+    }
+
+    .sample-sans {
+      font-family: var(--font-sans);
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: var(--space-sm) 0;
+    }
+
+    .sample-serif {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1.4;
+      margin: var(--space-sm) 0;
+    }
+
+    .sample-mono {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-sm) 0;
+    }
+
+    .sample-archival {
+      font-family: var(--font-archival);
+      font-size: 18px;
+      line-height: 1.5;
+      margin: var(--space-sm) 0;
+    }
+
+    .sample-thai {
+      font-family: var(--font-thai);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.55;
+      margin: var(--space-sm) 0;
+    }
+
+    .sample-display {
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 1.2;
+      margin: var(--space-sm) 0;
+    }
+
+    .space-scale {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .space-row {
+      display: grid;
+      grid-template-columns: 96px 56px 1fr;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .space-bar {
+      height: 10px;
+      background: var(--dusty-blue);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: var(--space-lg);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    @media (max-width: 760px) {
+      .hero,
+      .section-head,
+      .type-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <span class="brand">AZML — ART &amp; DESIGN</span>
+      <p class="meta">STUDIO SPECIMEN / LIVE REFERENCE</p>
+    </header>
+
+    <div class="hero">
+      <div>
+        <p class="meta">00 / SENSIBILITY</p>
+        <h1>Order, variation, and emergence.</h1>
+        <p class="lead">Rigorous systems underneath, sensual atmosphere on top. Click any color swatch below to copy its hex value.</p>
+      </div>
+
+      <figure class="hero-figure" style="margin:0">
+        <svg viewBox="0 0 400 300" role="img" aria-label="Modular grid with layered optical circles illustrating order and atmospheric variation">
+          <!-- Quiet underlying Swiss-informed grid -->
+          <g stroke="#C7CDC9" stroke-width="0.6" opacity="0.75">
+            <line x1="80" y1="20" x2="80" y2="280"/>
+            <line x1="160" y1="20" x2="160" y2="280"/>
+            <line x1="240" y1="20" x2="240" y2="280"/>
+            <line x1="320" y1="20" x2="320" y2="280"/>
+            <line x1="20" y1="75" x2="380" y2="75"/>
+            <line x1="20" y1="150" x2="380" y2="150"/>
+            <line x1="20" y1="225" x2="380" y2="225"/>
+          </g>
+          <!-- Optical translucent fields -->
+          <circle cx="152" cy="146" r="78" fill="#A8C4D7" opacity="0.55"/>
+          <circle cx="222" cy="136" r="68" fill="#79A69A" opacity="0.48"/>
+          <circle cx="206" cy="186" r="56" fill="#A395B7" opacity="0.46"/>
+          <circle cx="264" cy="176" r="34" fill="#E9A99E" opacity="0.58"/>
+          <!-- Controlled modular accents -->
+          <rect x="76" y="71" width="8" height="8" fill="#202E32"/>
+          <rect x="236" y="146" width="8" height="8" fill="#294D68"/>
+          <rect x="316" y="221" width="8" height="8" fill="#202E32"/>
+          <circle cx="160" cy="225" r="3.5" fill="#202E32"/>
+          <circle cx="320" cy="75" r="3.5" fill="#526267"/>
+        </svg>
+      </figure>
+    </div>
+
+    <section>
+      <div class="section-head">
+        <p class="meta">01 / COLOR</p>
+        <h2>Color as phenomenon</h2>
+      </div>
+
+      <div class="palette-group">
+        <h3>Paper &amp; ink base</h3>
+        <div class="swatches">
+          <button class="swatch" data-hex="#F9F8F4"><div class="chip" style="background:#F9F8F4"></div><span class="swatch-name">Warm Paper</span><span class="swatch-hex">#F9F8F4</span></button>
+          <button class="swatch" data-hex="#FFFFFF"><div class="chip" style="background:#FFFFFF"></div><span class="swatch-name">Crisp White</span><span class="swatch-hex">#FFFFFF</span></button>
+          <button class="swatch" data-hex="#202E32"><div class="chip" style="background:#202E32"></div><span class="swatch-name">Deep Ink</span><span class="swatch-hex">#202E32</span></button>
+          <button class="swatch" data-hex="#526267"><div class="chip" style="background:#526267"></div><span class="swatch-name">Muted Slate</span><span class="swatch-hex">#526267</span></button>
+          <button class="swatch" data-hex="#C7CDC9"><div class="chip" style="background:#C7CDC9"></div><span class="swatch-name">Hairline</span><span class="swatch-hex">#C7CDC9</span></button>
+          <button class="swatch" data-hex="#294D68"><div class="chip" style="background:#294D68"></div><span class="swatch-name">Deep Steel</span><span class="swatch-hex">#294D68</span></button>
+        </div>
+      </div>
+
+      <div class="palette-group">
+        <h3>Editorial illustration</h3>
+        <div class="swatches">
+          <button class="swatch" data-hex="#A8C4D7"><div class="chip" style="background:#A8C4D7"></div><span class="swatch-name">Dusty Blue</span><span class="swatch-hex">#A8C4D7</span></button>
+          <button class="swatch" data-hex="#FDF4E8"><div class="chip" style="background:#FDF4E8"></div><span class="swatch-name">Warm Cream</span><span class="swatch-hex">#FDF4E8</span></button>
+          <button class="swatch" data-hex="#E9A99E"><div class="chip" style="background:#E9A99E"></div><span class="swatch-name">Soft Coral</span><span class="swatch-hex">#E9A99E</span></button>
+        </div>
+      </div>
+
+      <div class="palette-group">
+        <h3>Optical &amp; material accents</h3>
+        <div class="swatches">
+          <button class="swatch" data-hex="#79A69A"><div class="chip" style="background:#79A69A"></div><span class="swatch-name">Material Teal</span><span class="swatch-hex">#79A69A</span></button>
+          <button class="swatch" data-hex="#A395B7"><div class="chip" style="background:#A395B7"></div><span class="swatch-name">Spectral Lavender</span><span class="swatch-hex">#A395B7</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="meta">02 / TYPOGRAPHY</p>
+        <h2>Quiet sans, quiet serif, selective character</h2>
+      </div>
+
+      <div class="type-grid">
+        <div class="type-card">
+          <p class="meta">PRIMARY SANS · INSTRUMENT SANS</p>
+          <p class="sample-sans">Simple from a distance; rich on inspection.</p>
+          <p class="meta">Alternatives: Arial, IBM Plex Sans, Space Grotesk</p>
+        </div>
+
+        <div class="type-card">
+          <p class="meta">EDITORIAL SERIF · LIBRE BASKERVILLE</p>
+          <p class="sample-serif">The quiet order inside natural variation.</p>
+          <p class="meta">Alternatives: Newsreader, Source Serif 4</p>
+        </div>
+
+        <div class="type-card">
+          <p class="meta">TECHNICAL MONO · FRAGMENT MONO</p>
+          <p class="sample-mono">PLATE 04 / 420×594 MM / EDITION 01</p>
+          <p class="meta">Alternatives: DM Mono, IBM Plex Mono</p>
+        </div>
+
+        <div class="type-card">
+          <p class="meta">ARCHIVAL MONO · CUTIVE MONO</p>
+          <p class="sample-archival">Field note — paper grain &amp; soft daylight.</p>
+          <p class="meta">Distinct archival mood, not default UI mono</p>
+        </div>
+
+        <div class="type-card">
+          <p class="meta">THAI SANS · KANIT</p>
+          <p class="sample-thai" lang="th">ธรรมชาติ การจัดวาง และบรรยากาศของแสง</p>
+          <p class="meta">Pair carefully for optical weight and line height</p>
+        </div>
+
+        <div class="type-card">
+          <p class="meta">SELECTIVE DISPLAY · CHONBURI</p>
+          <p class="sample-display">Light &amp; Surface</p>
+          <p class="meta">Use sparingly for display moments, never body copy</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="meta">03 / RHYTHM</p>
+        <h2>Spacing scale</h2>
+      </div>
+
+      <div class="space-scale">
+        <div class="space-row"><span class="meta">--space-xs</span><span class="meta">4px</span><div class="space-bar" style="width:4px"></div></div>
+        <div class="space-row"><span class="meta">--space-sm</span><span class="meta">8px</span><div class="space-bar" style="width:8px"></div></div>
+        <div class="space-row"><span class="meta">--space-md</span><span class="meta">16px</span><div class="space-bar" style="width:16px"></div></div>
+        <div class="space-row"><span class="meta">--space-lg</span><span class="meta">24px</span><div class="space-bar" style="width:24px"></div></div>
+        <div class="space-row"><span class="meta">--space-xl</span><span class="meta">40px</span><div class="space-bar" style="width:40px"></div></div>
+        <div class="space-row"><span class="meta">--space-xxl</span><span class="meta">64px</span><div class="space-bar" style="width:64px"></div></div>
+      </div>
+    </section>
+
+    <footer>
+      <p class="meta">AZML STUDIO KIT — STARTING DEFAULTS, NOT FIXED RULES</p>
+      <p class="meta">TOKENS: KIT/TOKENS.CSS · BRIEF: DESIGN.MD</p>
+    </footer>
+  </main>
+
+  <script>
+    document.querySelectorAll('.swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hex = btn.dataset.hex;
+        const label = btn.querySelector('.swatch-hex');
+        if (navigator.clipboard) navigator.clipboard.writeText(hex);
+        label.textContent = 'Copied ' + hex;
+        setTimeout(() => { label.textContent = hex; }, 1100);
+      });
+    });
+  </script>
+</body>
+</html>

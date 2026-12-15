@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="594mm" viewBox="0 0 420 594" role="img" aria-label="AZML editable A2 modular poster starter">
+  <!-- Warm paper ground -->
+  <rect width="420" height="594" fill="#F9F8F4"/>
+
+  <!-- Subtle 4-column modular guides (toggle opacity to 0 before print export) -->
+  <g id="grid-guides" stroke="#C7CDC9" stroke-width="0.35" opacity="0.55">
+    <rect x="28" y="28" width="364" height="538" fill="none"/>
+    <line x1="119" y1="28" x2="119" y2="566"/>
+    <line x1="210" y1="28" x2="210" y2="566"/>
+    <line x1="301" y1="28" x2="301" y2="566"/>
+    <line x1="28" y1="128" x2="392" y2="128"/>
+    <line x1="28" y1="474" x2="392" y2="474"/>
+  </g>
+
+  <!-- Quiet top metadata bar -->
+  <g id="header" fill="#526267" font-family="'Fragment Mono', monospace" font-size="6.5" letter-spacing="0.8">
+    <text x="28" y="40">AZML / POSTER STUDY 01</text>
+    <text x="392" y="40" text-anchor="end">A2 · 420 × 594 MM</text>
+  </g>
+  <line x1="28" y1="48" x2="392" y2="48" stroke="#C7CDC9" stroke-width="0.6"/>
+
+  <!-- Primary title block -->
+  <g id="title" fill="#202E32" font-family="'Instrument Sans', Arial, sans-serif">
+    <text x="28" y="88" font-size="30" font-weight="500" letter-spacing="-0.8">Order, Variation</text>
+    <text x="28" y="118" font-size="30" font-weight="500" letter-spacing="-0.8">&amp; Emergence</text>
+  </g>
+
+  <!-- Dominant focal artwork field (replace or remix freely) -->
+  <g id="focal-artwork">
+    <rect x="28" y="142" width="364" height="316" fill="#FFFFFF" stroke="#C7CDC9" stroke-width="0.6"/>
+    <circle cx="174" cy="288" r="88" fill="#A8C4D7" opacity="0.58"/>
+    <circle cx="246" cy="274" r="76" fill="#79A69A" opacity="0.5"/>
+    <circle cx="222" cy="342" r="64" fill="#A395B7" opacity="0.46"/>
+    <circle cx="292" cy="328" r="38" fill="#E9A99E" opacity="0.6"/>
+    <!-- Modular anchor points -->
+    <rect x="116" y="210" width="6" height="6" fill="#202E32"/>
+    <rect x="298" y="388" width="6" height="6" fill="#294D68"/>
+  </g>
+
+  <!-- Quiet bottom notes / exhibition details -->
+  <line x1="28" y1="474" x2="392" y2="474" stroke="#C7CDC9" stroke-width="0.6"/>
+  <g id="footer">
+    <text x="28" y="494" fill="#202E32" font-family="'Libre Baskerville', Georgia, serif" font-size="10.5">Rigorous systems underneath, sensual atmosphere on top.</text>
+    <text x="28" y="514" fill="#526267" font-family="'Instrument Sans', Arial, sans-serif" font-size="8.5">Replace this block with exhibition dates, location, credits, or edition notes.</text>
+    <text x="28" y="556" fill="#526267" font-family="'Fragment Mono', monospace" font-size="6.5" letter-spacing="0.8">DATE / VENUE / EDITION</text>
+    <text x="392" y="556" text-anchor="end" fill="#526267" font-family="'Fragment Mono', monospace" font-size="6.5" letter-spacing="0.8">AZML — ART &amp; DESIGN</text>
+  </g>
+</svg>
