@@ -7,6 +7,8 @@ import {resolve,relative,sep,extname} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {safePath,tokenIssues,opticalSettings,opticalArtwork,manifestIssues,svgDimensions,reviewPayload} from './core.mjs';
 
+import {studies as exportStudies, artwork as studyArtwork} from './export.mjs';
+
 const root=await realpath(fileURLToPath(new URL('../',import.meta.url)));
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const studies={'phyllotaxis':'studies/from-rule-to-form.html','rule-atlas':'studies/rule-atlas.html','color-context':'studies/color-context.html','chromatic-worlds':'studies/palette-explorer.html','optical-color':'studies/light-as-material.html','living-collections':'studies/living-collections.html'};
@@ -14,6 +16,18 @@ const read=p=>readFile(resolve(root,p),'utf8');
 const options=args=>{const result={};for(let i=0;i<args.length;i+=2){const k=args[i],v=args[i+1];if(!k.startsWith('--')||!v||v.startsWith('--')||Object.hasOwn(result,k.slice(2)))throw Error('Expected unique --option value pairs');result[k.slice(2)]=v}return result};
 function only(o,keys){for(const k of Object.keys(o))if(!keys.includes(k))throw Error('Unknown option: '+k)}
 async function confined(dir,p){if(!safePath(p))throw Error('Unsafe path: '+p);const f=await realpath(resolve(dir,p)),r=relative(dir,f);if(!r||r==='..'||r.startsWith('..'+sep)||resolve(dir,r)!==f)throw Error('Outside project: '+p);if(!(await stat(f)).isFile())throw Error('Not a file: '+p);return f}
+async function studyEngine(){
+ const paths=['studies/chromatic.js','studies/geometry.js','tools/export.mjs','kit/tokens.css'];
+ const sources=await Promise.all(paths.map(read));
+ const sourceSHA256=sha(JSON.stringify(paths.map((p,i)=>[p,sources[i]])));
+ const engine=runInNewContext(sources[0]+'\n'+sources[1]+'\n({color:AZMLColor,geometry:AZMLGeometry})',{}, {timeout:1000});
+ const tokens=Object.fromEntries([...sources[3].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));
+ return {engine,sourceSHA256,tokens};
+}
+async function generateStudy(study,raw){
+ const {engine,sourceSHA256,tokens}=await studyEngine();
+ return studyArtwork(study,raw,engine,sourceSHA256,tokens);
+}
 async function checkProject(dir,release){
  const project=await realpath(dir),manifestPath=await confined(project,'azml-project.json'),m=JSON.parse(await readFile(manifestPath,'utf8')),r=manifestIssues(m,release);
  const error=s=>r.errors.push(s);
@@ -32,6 +46,12 @@ async function checkProject(dir,release){
     if(!m.assets?.some(x=>x?.path==='artwork.svg'&&x.sha256===sha(a.svg)))error('Optical artwork differs from regenerated model');
    }
   }catch(err){error('Optical replay failed: '+err.message)}
+ }
+ if(m?.generated){
+  try{const a=await generateStudy(m.generated.study,m.generated.settings);
+   if(reviewPayload({generated:a.meta})!==reviewPayload({generated:m.generated}))error('Generated study metadata differs from replay');
+   if(!m.assets?.some(x=>x?.path==='artwork.svg'&&x.sha256===sha(a.svg)))error('Generated artwork differs from replay');
+  }catch(err){error('Generated study replay failed: '+err.message)}
  }
  const fingerprint=sha(reviewPayload(m));if(release&&m?.review?.fingerprint!==fingerprint)error('Review fingerprint stale or missing');
  const tokenErrors=tokenIssues(JSON.parse(await read('kit/tokens.json')),await read('kit/tokens.css'));r.errors.push(...tokenErrors);
@@ -60,6 +80,7 @@ const help='AZML production tools (Node 20+)\n'+
 '  node tools/azml.mjs studies list\n'+
 '  node tools/azml.mjs preview [--port 8765]\n'+
 '  node tools/azml.mjs export --study optical-color --out NEW_DIRECTORY [--model film|stack|grating] [--index 1.38] [--pairs 5] [--temperature 6500] [--exposure 4] [--width-mm 216]\n'+
+'  node tools/azml.mjs export --study phyllotaxis|permutation|intervals|branching|fields|color-context|chromatic-worlds --out NEW_DIRECTORY [study-specific options]\n'+
 '  node tools/azml.mjs check --project DIRECTORY [--release yes]\n'+
 '  node tools/azml.mjs review --project DIRECTORY';
 try{
@@ -68,15 +89,19 @@ try{
  else if(cmd==='studies'){if(args.join(' ')!=='list')throw Error('Use studies list');for(const [k,v] of Object.entries(studies))console.log(k+'  '+v)}
  else if(cmd==='context'){
   const o=options(args);only(o,['medium']);const medium=o.medium??'editorial';if(!['editorial','scientific','artistic'].includes(medium))throw Error('Unknown medium');
-  const paths=['DESIGN.md','style/color.md',...medium==='scientific'?['style/scientific-color.md','collections/scientific-visualization.md']:medium==='artistic'?['style/artistic-color.md','style/optical-color.md']:['kit/tokens.css','style/typography.md']];
+  const paths=['DESIGN.md','style/color.md',...medium==='scientific'?['style/scientific-color.md','collections/scientific-visualization.md','style/figure-review.md']:medium==='artistic'?['style/artistic-color.md','style/optical-color.md']:['kit/tokens.css','style/typography.md']];
   for(const p of paths)console.log('\n--- '+p+' ---\n'+await read(p));console.log('\nAdapt to the actual project intent. Inspect rendered work. See collections/works.md and kit/templates/.');
  }else if(cmd==='preview'){const o=options(args);only(o,['port']);await preview(Number(o.port??8765))}
  else if(cmd==='export'){
-  const o=options(args);if(o.study!=='optical-color'||!o.out)throw Error('Export supports --study optical-color --out NEW_DIRECTORY');const {study,out,...raw}=o;
-  const s=opticalSettings(raw),source=await read('studies/optics.js'),opt=runInNewContext(source+'\nAZMLOptics',{}, {timeout:1000}),a=opticalArtwork(opt,s,sha(source));
-  const m={version:1,status:'draft',medium:'artistic',intent:'Explore calculated optical color relationships',assets:[{path:'artwork.svg',sha256:sha(a.svg),source:'AZML studies/optics.js SHA-256 '+sha(source),rights:'pending',rightsNote:'Owner to review rights and distribution terms',widthMM:a.width,heightMM:a.height}],optical:a.meta,exceptions:[],review:{render:'not-checked',accessibility:'not-checked',scientific:'not-checked',rights:'not-checked',creative:'not-checked'}};
+  const o=options(args);if(!o.out||!['optical-color',...exportStudies].includes(o.study))throw Error('Select a supported --study and --out NEW_DIRECTORY');const {study,out,...raw}=o;
+  let a,provenance;
+  if(study==='optical-color'){
+   const s=opticalSettings(raw),source=await read('studies/optics.js'),opt=runInNewContext(source+'\nAZMLOptics',{}, {timeout:1000});
+   a=opticalArtwork(opt,s,sha(source));provenance={optical:a.meta};
+  }else{a=await generateStudy(study,raw);provenance={generated:a.meta}}
+  const m={version:1,status:'draft',medium:'artistic',intent:'Explore '+study,assets:[{path:'artwork.svg',sha256:sha(a.svg),source:'AZML study source SHA-256 '+a.meta.sourceSHA256,rights:'pending',rightsNote:'Owner to review rights and distribution terms',widthMM:a.width,heightMM:a.height}],...provenance,exceptions:[],review:{render:'not-checked',accessibility:'not-checked',scientific:'not-checked',rights:'not-checked',creative:'not-checked'}};
   const dest=resolve(out);await mkdir(dest);await writeFile(resolve(dest,'artwork.svg'),a.svg,{flag:'wx'});await writeFile(resolve(dest,'azml-project.json'),JSON.stringify(m,null,2)+'\n',{flag:'wx'});
-  console.log('Wrote draft '+dest+' (720 editable rectangles; '+a.meta.clippedCells+' clipped cells). Existing directories are never overwritten.');
+  console.log('Wrote draft '+dest+' ('+(a.meta.elementCount??720)+' editable study marks). Existing directories are never overwritten.');
  }else if(cmd==='check'||cmd==='review'){
   const o=options(args);only(o,cmd==='check'?['project','release']:['project']);if(!o.project||o.release&&o.release!=='yes')throw Error('Use --project DIRECTORY [--release yes]');
   const r=await checkProject(o.project,o.release==='yes');report(r);

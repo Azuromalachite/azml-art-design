@@ -65,6 +65,8 @@ function manifestIssues(m,release=false){
   if(d.relationship==='none'&&!nonempty(d.reason))pending('Explain why color does not encode data');
   if(d.artisticGenerator===true||['hue','cycle','discrete'].includes(d.map))e('Artistic generator is not a scientific data scale');
  }
+ if(m.optical&&m.generated)e('Use one generated provenance type');
+ if(m.generated){if(!m.generated.study||!hex64(m.generated.sourceSHA256)||!m.generated.settings||!Number.isInteger(m.generated.elementCount)||m.generated.elementCount<1)e('Invalid generated study provenance');}
  if(m.optical){const o=m.optical;if(o.study!=='optical-color'||!hex64(o.sourceSHA256))e('Invalid optical provenance');
   try{const s=o.settings??{},v=opticalSettings({model:s.model,index:s.index,pairs:s.pairs,temperature:s.temperature,exposure:s.exposure,'width-mm':s.widthMM});
    if(Object.entries(v).some(([k,x])=>s[k]!==x))e('Optical settings incomplete or inconsistent');

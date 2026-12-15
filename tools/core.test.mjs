@@ -44,3 +44,21 @@ test('CLI export, replay, review fingerprint, changed asset rejection',async()=>
   await writeFile(join(out,'artwork.svg'),'<svg/>');assert.throws(()=>run('check','--project',out));
  }finally{await rm(dir,{recursive:true,force:true})}
 });
+
+import {studies as exportStudies,artwork as studyArtwork} from './export.mjs';
+test('shared study export and replay',async()=>{
+ const source=await Promise.all(['studies/chromatic.js','studies/geometry.js'].map(p=>readFile(join(root,p),'utf8')));
+ const engine=runInNewContext(source.join('\n')+'\n({color:AZMLColor,geometry:AZMLGeometry})',{});
+ const counts=[144,150,144,63,640,4,360],tokens={accent:'#294D68','material-teal':'#79A69A','spectral-lavender':'#A395B7'};
+ const dir=await mkdtemp(join(tmpdir(),'azml-export-'));
+ try{
+ for(const [i,k] of exportStudies.entries()){
+  const a=studyArtwork(k,{},engine,'a'.repeat(64),tokens);
+  assert.equal(a.meta.elementCount,counts[i]);
+  assert.equal(a.svg,studyArtwork(k,a.meta.settings,engine,'a'.repeat(64),tokens).svg);
+  assert.ok(!a.svg.includes('var(--'));
+  const out=join(dir,k);run('export','--study',k,'--out',out);
+  assert.match(run('check','--project',out),/Implemented technical checks passed/);
+ }
+ }finally{await rm(dir,{recursive:true,force:true})}
+});

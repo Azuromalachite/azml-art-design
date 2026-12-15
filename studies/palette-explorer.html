@@ -29,7 +29,7 @@
 </div><noscript><p>Static comparison of the systematic and spectral continuous palettes. Enable JavaScript to change palettes, phase and mechanism.</p></noscript></section>
 <section><h2>Beyond generated hues</h2><p><a href="light-as-material.html">Light as material</a> uses calculated optical spectra, not the artistic palette generator.</p></section>
 <footer><a href="rule-atlas.html">Rule atlas</a><a href="color-context.html">Color in context</a><a href="living-collections.html">Living collections</a></footer>
-<script src="chromatic.js"></script><script>
+<script src="chromatic.js"></script><script src="geometry.js"></script><script>
 const $=id=>document.getElementById(id);
 function draw(){
  const mode=$('mode').value,phase=Number($('phase').value),sat=Number($('saturation').value);
@@ -37,8 +37,9 @@ function draw(){
  for(const side of ['left','right']){
   const select=$(side),key=select.value,p=AZMLColor.palettes.art[key],fragment=document.createDocumentFragment();
   select.disabled=mode==='hue';
-  for(let i=0;i<180;i++){const x=i%18,y=Math.floor(i/18),rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
-   for(const [k,v] of Object.entries({x:x*20,y:y*20,width:20,height:20,fill:AZMLColor.chromatic(p,mode,(x*13+y*21)/360,phase,sat)}))rect.setAttribute(k,String(v));
+  for(const {tag,...attrs} of AZMLGeometry.comparison(key,mode,phase,sat)){
+   const rect=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [k,v] of Object.entries(attrs))rect.setAttribute(k,String(v));
    fragment.append(rect);
   }
   $(side+'-art').replaceChildren(fragment);

@@ -49,7 +49,7 @@
 <p>At stages 3 and 4, five repeating mark sizes add local variation. The original muted mode uses three alternating colors; new modes vary color with angle and radial index (including early stages). This is a deterministic geometric artwork inspired by phyllotactic organization, not a simulation of plant growth or a claim about a biological mechanism.</p>
 <details><summary>Four stages</summary><p>Origin: one mark. Repetition: 12 equal-size marks. Variation: 48 marks with repeating sizes and a chosen chromatic rule. Emergence: 144 marks under the same rule. The angular increment can be changed independently.</p></details>
 </section>
-<script src="chromatic.js"></script>
+<script src="chromatic.js"></script><script src="geometry.js"></script>
 <script>
 const stages = [
   ['Origin', 1, 'Begin with a single mark at the center.'],
@@ -84,13 +84,9 @@ function draw() {
   $('color-note').textContent=colors.mode==='original'?'Original uniform early marks and three-color later marks.':'Color follows angle and radial index: t = 0.65 θ/(2π) + 0.35 r. Geometry and mark sizes stay fixed.';
   const group = $('marks');
   const fragment = document.createDocumentFragment();
-  for (let i = 0; i < count; i++) {
-    const r = Math.sqrt(i / 143), theta = i * degrees * Math.PI / 180;
-    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    c.setAttribute('cx', (240 + 198 * r * Math.cos(theta)).toFixed(3));
-    c.setAttribute('cy', (150 + 124 * r * Math.sin(theta)).toFixed(3));
-    c.setAttribute('r', index < 2 ? '4.5' : String(3.2 + (i % 5) * .7));
-    c.setAttribute('fill', colors.mode==='original' ? (index < 2 ? 'var(--accent)' : ['var(--accent)','var(--material-teal)','var(--spectral-lavender)'][i % 3]) : AZMLColor.chromatic(colors.palette,colors.mode,.65*theta/(2*Math.PI)+.35*r,colors.phase,colors.saturation));
+  for(const {tag,...attrs} of AZMLGeometry.phyllotaxis(index+1,degrees,colors)){
+    const c=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))c.setAttribute(k,String(v));
     fragment.append(c);
   }
   group.replaceChildren(fragment);
