@@ -9,6 +9,7 @@ node harness/cli/azml.mjs init scientific-portrait demo-poster ./demo-poster
 node harness/cli/azml.mjs check ./demo-poster
 node harness/cli/azml.mjs check ./demo-poster --release
 node harness/cli/azml.mjs self-test
+node harness/cli/integration-test.mjs
 ```
 
 Five profiles reuse committed SVG specimens: figure, graphical-abstract, scientific-portrait, scientific-landscape, editorial. The init command requires a nonexistent destination and existing parent; it copies the editable starter, creates project.json and README, hashes the asset, and marks it placeholder/draft. It does not render, install software, create a release, or overwrite existing work. If a filesystem write fails midway, a partial new directory may remain; inspect before retrying.
