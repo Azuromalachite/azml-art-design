@@ -20,12 +20,14 @@ A personal archive of the art, design, references, books, palettes, and typograp
 - [A rule atlas](studies/rule-atlas.html) — permutation, intervals, branching and fields
 - [Color in context](studies/color-context.html) — adjacency and transparency
 - [Chromatic worlds](studies/palette-explorer.html) — editorial, scientific and artistic color families
+- [Light as material](studies/light-as-material.html) — optical spectra and physically motivated color
 - [Living collections](studies/living-collections.html) — live interface study
 
 ## Collections
 
 - [Artists & studios](collections/artists-and-studios.md) — visual influences, what draws me to each, and what I leave behind
 - [Works & finds](collections/works.md) — specific posters, artworks, objects, and pieces worth keeping close
+- [Scientific visualization readings](collections/scientific-visualization.md) — Nature Points of View and related guides
 - [Books & talks](collections/books-and-talks.md) — design, color, typography, and craft reading list
 - [Archives & links](collections/archives-and-links.md) — online archives, type libraries, and reading rooms
 
