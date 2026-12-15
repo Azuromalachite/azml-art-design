@@ -1,0 +1,53 @@
+/* AZML Studio Tokens
+ * Starting palette, typography, spacing, and layout defaults.
+ * Keep in sync with kit/tokens.json and style/{color,typography}.md.
+ */
+
+:root {
+  /* Paper & ink neutrals */
+  --paper: #F9F8F4;
+  --white: #FFFFFF;
+  --ink: #202E32;
+  --muted: #526267;
+  --line: #C7CDC9;
+  --accent: #294D68;
+  --on-accent: #FFFFFF;
+
+  /* Editorial illustration palette */
+  --dusty-blue: #A8C4D7;
+  --cream: #FDF4E8;
+  --soft-coral: #E9A99E;
+
+  /* Optical & material accents */
+  --material-teal: #79A69A;
+  --spectral-lavender: #A395B7;
+
+  /* Typography */
+  --font-sans: "Instrument Sans", Arial, "IBM Plex Sans", sans-serif;
+  --font-serif: "Libre Baskerville", Newsreader, Georgia, serif;
+  --font-mono: "Fragment Mono", "DM Mono", monospace;
+  --font-archival: "Cutive Mono", "Courier New", monospace;
+  --font-thai: "Kanit", sans-serif;
+  --font-display: "Chonburi", Georgia, serif;
+
+  /* Spacing scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-xxl: 64px;
+
+  /* Type scale */
+  --type-meta: 12px;
+  --type-small: 14px;
+  --type-body: 16px;
+  --type-lead: 20px;
+  --type-heading: 28px;
+  --type-display: 48px;
+
+  /* Layout */
+  --max-width: 1120px;
+  --measure: 65ch;
+  --gutter: 24px;
+}
