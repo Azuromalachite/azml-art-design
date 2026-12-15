@@ -16,7 +16,7 @@ A personal archive of the art, design, references, books, palettes, and typograp
 
 ## Production tools
 
-- [Optional CLI and release review](tools/) — context, preview, optical SVG export and technical checks. Creative judgment remains human.
+- [Optional CLI and release review](tools/) — medium context, local preview server, editable SVG plate export for all 8 studies, and technical checks. Creative judgment remains human.
 
 ## Studio Studies
 

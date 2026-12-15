@@ -12,8 +12,8 @@ Use this skill when building a website, poster, graphic, or visual study in the 
 Read these files in this repository before designing:
 
 1. `DESIGN.md` — core aesthetic, do/don't guardrails, and per-medium briefs
-2. `kit/tokens.css` or `kit/tokens.json` — starting colors, typography stacks, spacing, and layout measures
-3. `style/visual-grammar.md`, `style/color.md`, and `style/typography.md` — deeper taste nuances when needed
+2. `kit/tokens.css` or `kit/tokens.json` — starting editorial colors, typography stacks, spacing, and layout measures
+3. `style/visual-grammar.md`, `style/color.md` (plus `style/artistic-color.md`, `style/optical-color.md`, `style/scientific-color.md`), and `style/typography.md` — deeper taste and color-family distinctions when needed
 4. `collections/artists-and-studios.md` and `collections/works.md` — visual inspiration (pay attention to selective notes, e.g., Swiss grids without canonical Swiss palettes)
 
 ## 2. Apply the Sensibility
@@ -25,6 +25,6 @@ Read these files in this repository before designing:
 
 ## 3. Start From Real Assets
 
-- **Websites / interactive pages:** start from `kit/tokens.css` and `kit/templates/editorial-page.html` (check `kit/specimen.html` for live visual rhythm).
-- **Posters / print graphics:** start from `kit/templates/poster-a2.svg` (keep `#grid-guides` hidden on export).
+- **Websites / interactive pages:** start from `kit/tokens.css` and `kit/templates/editorial-page.html` (check `kit/specimen.html` and `studies/living-collections.html` for live visual rhythm).
+- **Posters / print graphics:** start from `kit/templates/poster-a2.svg` (keep `#grid-guides` hidden on export), or export editable millimeter `.svg` plates from the interactive studies using `node tools/azml.mjs export`.
 - **Experiments inside this repo:** place new visual sketches in `studies/`; only graduate patterns into `kit/` once they prove genuinely reusable on real work.

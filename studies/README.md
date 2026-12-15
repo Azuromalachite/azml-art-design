@@ -21,8 +21,7 @@ Open these HTML files locally with the repository's directory structure intact. 
 
 ## Ideas to Explore Next
 
-- [Production tools](production-next.md) — revisit formal governance and a lightweight CLI around real creative work, with owner judgment preserved.
-
+- Use [tools/](../tools/) (`node tools/azml.mjs`) to preview studies locally and export editable millimeter SVG plates for print or vector refinement.
 - Apply `DESIGN.md` and `kit/` to a real website, poster, or illustration series; promote only what proves genuinely reusable into `kit/`.
 - Networks are parked. Explore further distinct rules (cellular automata, packing or tiling, for example), and compare which forms are worth developing into original artworks. Try color studies on a calibrated display or as physical swatches before drawing perceptual conclusions.
 - Review the original identity and poster studies, develop Thai–Latin typography specimens and original project art direction. Compare independent AI designs with and without the brief and kit on a real task.
