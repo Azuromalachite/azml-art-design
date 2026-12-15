@@ -1,0 +1,25 @@
+# AZML production tools
+
+A small, dependency-free Node 20+ CLI for the existing studio. The archive and creative experiments still work without Node. No mandatory CI or installation.
+
+```bash
+node tools/azml.mjs context --medium artistic
+node tools/azml.mjs studies list
+node tools/azml.mjs preview
+node tools/azml.mjs export --study optical-color --out ./my-film --model film --exposure 4
+node tools/azml.mjs check --project ./my-film
+node tools/azml.mjs review --project ./my-film
+node tools/azml.mjs check --project ./my-film --release yes
+```
+
+- Context emits the actual brief and medium-specific references. Scientific palettes are independent of artistic palettes.
+- Preview serves the repository's study, kit, style and collection files on loopback only; no browser is opened automatically.
+- Export currently supports the full 36 × 20 optical field (film, stack or grating). It uses the existing optical model, not a copied algorithm. The SVG is editable, has explicit millimeter dimensions, embedded settings and a companion manifest with SHA-256, source and clipping count. The default 216 × 100 mm preserves the field aspect ratio. No timestamps or random identifiers in the artwork. Output must be a new directory. Other study exporters are future work.
+- Check inspects the explicit manifest, declared asset paths/hashes, SVG root dimensions, studio token agreement, scientific encoding declarations and optical replay. It does not run external project code. Draft gaps are notes; structural failures are errors. It does not parse general XML, verify external URLs or certify licenses or accessibility.
+- Review prints the current fingerprint and human checklist. It does not approve anything or modify the manifest. Complete review claims first, run review again, then enter the fingerprint. Release checks reject stale fingerprints and changed assets. A fingerprint binds declarations, not the identity of a reviewer or the truth of their claims.
+
+## A small project manifest
+
+Export generates an example, initially with unresolved rights and all reviews not checked. For another project create `azml-project.json` manually: version 1, medium (editorial/scientific/artistic), status (draft/review/release-candidate), intent, assets (path, sha256, source, rights, rightsNote; attribution for licensed/public-domain/permission; widthMM and heightMM for SVG), exceptions (decision, reason), review. Rights choices: original, licensed, public-domain, permission, pending. A scientific project also declares encoding.relationship (categorical/sequential/diverging/cyclic/none), map, version, normalization, units, missing, outOfRange, center or period as relevant, redundantEncoding for categorical, reason for none. Never use the artistic hue generator as an ordered scientific scale. Optical manifests additionally bind the model digest and settings.
+
+See [governance](governance.md) for the distinction between objective checks and human review. No fixed palette, aesthetic scoring, automatic publication or release approval.
