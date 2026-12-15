@@ -14,4 +14,4 @@ Draft v0.1.0 — stacked on practice/pub-pst-v01 at a2ab02250bdfedc759694e773d8b
 | CRT-R01 | Implemented draft | Review rubric and record template |
 | CRT-R02 | Initial register | 16 hypothetical anti-patterns; actual rejection cases pending |
 
-Next: complete source/edition and work-level checks; conduct one genuine poster/figure pilot with independent critique; record real rejected variants; only then propose HAR-R02–04 and CRT-R03–04. No new identity approvals or licence changes. No automation of artistic judgment.
+Next: complete source/edition and work-level checks; conduct one genuine poster/figure pilot with independent critique; record real rejected variants; evaluate the subsequently requested HAR-R02–04 draft harness on real projects before making its constraints mandatory; then propose CRT-R03–04. No new identity approvals or licence changes. No automation of artistic judgment.
