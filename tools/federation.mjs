@@ -13,7 +13,7 @@ const sha=x=>createHash('sha256').update(x).digest('hex');
 const fail=x=>{throw Error(x)};
 
 export function luminance(color){
- if(!hex.test(color))fail('Expected six-digit hex color');
+ if(typeof color!=='string'||!hex.test(color))fail('Expected six-digit hex color');
  const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
  return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
 }
