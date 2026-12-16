@@ -53,6 +53,10 @@ export function validateInventory(i){
  if(!obj(i)||i.schemaVersion!==1||!["svg-estimate","svg-rendered","matplotlib-rendered","synthetic"].includes(i.kind)||!obj(i.canvas)||!finite(i.canvas.width)||!finite(i.canvas.height)||i.canvas.width<=0||i.canvas.height<=0||i.canvas.width>1e7||i.canvas.height>1e7)fail("Invalid inventory/canvas");
  if(i.sourceSHA256!==undefined&&(typeof i.sourceSHA256!=="string"||!/^[a-f0-9]{64}$/.test(i.sourceSHA256)))fail("Invalid source digest");
  if(!Array.isArray(i.limitations)||i.limitations.some(x=>!str(x)))fail("Missing coverage limitations");
+ if(i.kind==="svg-rendered"){
+  const r=i.render;
+  if(!obj(r)||!finite(r.dpi)||r.dpi<72||r.dpi>600||!finite(r.actualWidthMM)||!finite(r.actualHeightMM)||!near(r.actualWidthMM,i.canvas.width*25.4/r.dpi)||!near(r.actualHeightMM,i.canvas.height*25.4/r.dpi)||typeof r.previewSHA256!=="string"||!/^[a-f0-9]{64}$/.test(r.previewSHA256)||!i.sourceSHA256)fail("Invalid rendered SVG size/digest receipt");
+ }
  const ids=new Set();
  for(const t of arr(i.texts,"texts")){
   if(!obj(t)||!str(t.id)||ids.has(t.id)||!box(t.box)||!finite(t.size)||t.size<=0||!["estimated","rendered"].includes(t.precision))fail("Invalid text record");
@@ -91,7 +95,7 @@ export function diagnose(i,m=null,options={}){
  if(i.texts.length){
   checked("GEO-001","Pairwise axis-aligned text boxes; possible intentional overlap or bounding-box false positive.");
   checked("GEO-002","Text extent versus inventory canvas, not every artist or clip path.");
-  if(widthMM!==null)checked("TYP-001","User-selected final width and advisory threshold; uniform scaling assumed.");
+  if(widthMM!==null)checked("TYP-001","Final width from user or rendered receipt and advisory threshold; uniform scaling assumed.");
   for(let j=0;j<i.texts.length;j++){
    const t=i.texts[j],b=t.box,level=t.precision==="estimated"?"advisory":"warning";
    if(area(b)>0&&inter(b,canvas)<area(b)-Math.max(1,area(b)*.005))add("GEO-002",t.id+" extends beyond canvas",b,level,t.precision);
