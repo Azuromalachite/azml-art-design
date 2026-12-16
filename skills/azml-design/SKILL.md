@@ -16,6 +16,8 @@ Read these files in this repository before designing:
 3. `style/visual-grammar.md`, `style/color.md` (plus `style/artistic-color.md`, `style/optical-color.md`, `style/scientific-color.md`), and `style/typography.md` — deeper taste and color-family distinctions when needed
 4. `collections/artists-and-studios.md` and `collections/works.md` — visual inspiration (pay attention to selective notes, e.g., Swiss grids without canonical Swiss palettes)
 
+For cross-repository research figures, also read `kit/federation.md` and the pinned `kit/federation.json`. Select a project-local editorial profile, use the scientific color grammar independently, and preserve evidence, units, uncertainty and missingness. Use the optional `tools/federation.mjs` adapters and figure declaration checker; inspect actual output. Do not change numerical analyses or fetch moving main during rendering.
+
 ## 2. Apply the Sensibility
 
 - **Core instinct:** rigorous systems underneath, sensual atmosphere on top (*order, variation, and emergence*). Simple from a distance; rich on inspection.
