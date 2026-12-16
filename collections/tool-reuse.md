@@ -33,6 +33,10 @@ Documentation/metadata review, not an executed external comparison. Dartwork-mpl
 
 Retain AZML design language, handbook, rule provenance, local static specimens and scientific contracts. Keep optional external engines outside the core kit. No mandatory package install, external service, MCP or paid CI. No provider code, images, fonts or libraries copied in this bundle. Software license does not grant all content or data rights; check BioIcons/PhyloPic individual asset terms, fonts, hosted-service privacy and scientific release restrictions. New imports require version/hash-pinned environments, license review, documented failure/unsupported states, small trusted fixture runs and explicit human adoption. Avoid downloading/installing packages automatically in agent or consumer pipelines.
 
+## Execution follow-up
+
+See [REUSE-EXEC01–09 execution receipt](tool-reuse-execution.md): exact native baseline reproduced, all nine external comparisons still blocked by acquisition. The [SCIVIS pilot](../tools/scivis.md) separately tests descriptive scientific invariants without adding plotting dependencies.
+
 ## Local evaluation
 
 The optional `tools/tool-reuse-probes.py` provides a tiny shared synthetic fixture, version inventory, and opt-in probes. It never installs packages. Use a separately prepared environment with reviewed exact versions. Run one engine per process, without private data or network. The documented candidate APIs may change; a probe failure is recorded, not converted into a pass.
