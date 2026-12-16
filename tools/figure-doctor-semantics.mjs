@@ -7,6 +7,7 @@ const near=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
 function require_(ok,msg){if(!ok)throw Error("Semantic contract: "+msg);}
 const kinds=["confidence","credible","prediction","sd","sem","quantile","range","none"];
 const evidence=["observed","predicted","simulated","illustrative"];
+const states=["measured","rounded_or_thresholded","missing","excluded","not_applicable","below_detection","estimator_refused"];
 export const semanticRules={
  "SEM-001":{source:"S01/S03/S04",level:"warning",remedy:"Identify uncertainty type, level where applicable, construction, independent unit, and why any interval is omitted."},
  "SEM-002":{source:"S04",level:"error",remedy:"Reconcile group counts, numerator, denominator and reported proportion; preserve missing/excluded states."},
@@ -24,7 +25,7 @@ export function semanticAudit(contract){
   checked("SEM-001","Declared interval semantics and optional source/display endpoints; not statistical recomputation or pixel inspection.");
   for(const r of rows(contract.uncertainty,"uncertainty")){
    require_(kinds.includes(r.kind)&&typeof r.shown==="boolean","invalid interval type/shown");
-   if(r.kind==="none"){if(r.shown)add("SEM-001",r.id+": interval shown but declared none");if(!str(r.reason))add("SEM-001",r.id+": no interval justification");continue;}
+   if(r.kind==="none"){if(r.shown||r.source!==undefined||r.display!==undefined)add("SEM-001",r.id+": interval data or mark present but declared none");if(!str(r.reason))add("SEM-001",r.id+": no interval justification");continue;}
    if(!str(r.method)||!str(r.independentUnit))add("SEM-001",r.id+": missing construction or independent unit");
    if(["confidence","credible","prediction","quantile"].includes(r.kind)&&(!num(r.level)||r.level<=0||r.level>=1))add("SEM-001",r.id+": interval probability/coverage must be in (0,1)");
    if(!r.shown&&!str(r.reason))add("SEM-001",r.id+": interval not shown and no reason/location declared");
@@ -56,14 +57,17 @@ export function semanticAudit(contract){
   checked("SEM-003","Declared keys and mark categories only; no OCR, actual legend/mark matching or visual separation proof.");
   const used=new Set(),labels=new Map();
   for(const q of keys){
-   require_(str(q.label)&&evidence.includes(q.evidence),"invalid legend label/evidence");
+   require_(str(q.label)&&evidence.includes(q.evidence)&&(q.state===undefined||states.includes(q.state)),"invalid legend label/evidence/state");
    const label=q.label.trim().toLowerCase();if(labels.has(label))add("SEM-003",q.id+": ambiguous duplicate legend label with "+labels.get(label));labels.set(label,q.id);
   }
   for(const r of marks){
-   require_(str(r.key)&&evidence.includes(r.evidence),"invalid mark evidence/key");
+   require_(str(r.key)&&evidence.includes(r.evidence)&&(r.state===undefined||states.includes(r.state)),"invalid mark evidence/key/state");
    const q=lookup.get(r.key);used.add(r.key);
    if(!q)add("SEM-003",r.id+": no declared legend key "+r.key);
-   else if(q.evidence!==r.evidence)add("SEM-003",r.id+": mark and legend evidence types disagree","error");
+   else {
+    if(q.evidence!==r.evidence)add("SEM-003",r.id+": mark and legend evidence types disagree","error");
+    if(q.state!==r.state)add("SEM-003",r.id+": mark and legend observation states disagree","error");
+   }
   }
   for(const q of keys)if(!used.has(q.id)&&q.referenceOnly!==true)add("SEM-003",q.id+": unused legend key (review whether intentional)","advisory");
  }
