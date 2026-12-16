@@ -10,6 +10,10 @@ See [controlled SVG rendering](figure-doctor-render.md) for trusted static SVGs 
 
 See [scientific semantics and color-vision diagnostics](figure-doctor-semantics-cvd.md) for optional inventory-bound interval, count, legend and claim checks, Machado endpoint simulations, categorical pairwise screening and local PNG preview generation. Absent declarations remain not-evaluated. No statistical or accessibility certification is claimed.
 
+## Optional correction proposals (DIAG-FIX01–04)
+
+See [review-only correction proposals](figure-doctor-fix.md) for selected neutral-text font-size/contrast changes, separately rendered candidate previews, digest-bound structural and geometry verification, and explicit operator review receipts. The original figure and scientific evidence are never overwritten. Unsupported or scientific changes remain manual.
+
 ## Start with the evidence you have
 
 For a simple static SVG (no browser, no execution of the SVG):
