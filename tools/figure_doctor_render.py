@@ -16,8 +16,8 @@ from azml_py.io_safe import read_bounded_bytes, sha256_bytes, write_json_lf
 from azml_py.svg_safe import (
     MAX_SVG_BYTES as MAX_BYTES,
     SVG_NS as NS,
-    decode_svg_text,
     iter_bounded_elements,
+    parse_bounded_svg,
     parse_root_length_px,
     parse_viewbox,
     serialize_svg,
@@ -30,8 +30,7 @@ MAX_PIXELS = 20_000_000
 def prepare(raw, width_mm, dpi):
     if len(raw) > MAX_BYTES or not math.isfinite(width_mm) or not 10 <= width_mm <= 500 or not isinstance(dpi, int) or not 72 <= dpi <= 600:
         raise ValueError("Input or publication size exceeds pilot limits")
-    s = decode_svg_text(raw, forbid_cdata=True)
-    root = ET.fromstring(s)
+    root = parse_bounded_svg(raw, forbid_cdata=True)
     v = parse_viewbox(root)
     # Preserve declared aspect; refuse ambiguous physical viewport rather than silently crop.
     if "width" in root.attrib and "height" in root.attrib:

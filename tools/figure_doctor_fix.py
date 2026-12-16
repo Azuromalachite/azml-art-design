@@ -10,15 +10,14 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from azml_py.color import contrast_ratio as ratio
 from azml_py.io_safe import dump_json as dump, load_json_strict, need, read_bounded_bytes as read, sha256_bytes as sha
-from azml_py.svg_safe import SVG_NS as NS, decode_svg_text, iter_bounded_elements, serialize_svg
+from azml_py.svg_safe import MAX_SVG_BYTES, SVG_NS as NS, iter_bounded_elements, parse_bounded_svg, parse_viewbox, serialize_svg
 
 TAGS=set("svg g title desc metadata text rect circle ellipse line polyline polygon path".split())
 ID=re.compile(r"element-([1-9][0-9]*)\Z")
 
 def tree(raw):
-    s=decode_svg_text(raw,forbid_comments=True,forbid_cdata=True)
-    root=ET.fromstring(s)
-    need(root.tag==NS+"svg" and "viewBox" in root.attrib,"Explicit SVG viewBox required")
+    root=parse_bounded_svg(raw,forbid_comments=True,forbid_cdata=True)
+    parse_viewbox(root)
     nodes=[]
     for e,_depth in iter_bounded_elements(root):
         need(e.tag.startswith(NS) and e.tag[len(NS):] in TAGS and (e is root or e.tag!=NS+"svg"),"Unsupported SVG element")
@@ -152,11 +151,11 @@ def main():
     for k in ("verification","reviewer","note","out"):q.add_argument(k)
     a=p.parse_args()
     if a.cmd=="propose":
-        candidate,plan=propose(*(read(getattr(a,k)) for k in ("source","inventory","report","policy","evidence")))
+        candidate,plan=propose(read(a.source,MAX_SVG_BYTES),*(read(getattr(a,k)) for k in ("inventory","report","policy","evidence")))
         out=Path(a.out);out.mkdir(exist_ok=False)
         (out/"candidate.svg").write_bytes(candidate);(out/"plan.json").write_bytes(dump(plan))
     elif a.cmd=="verify":
-        v=verify(*(read(getattr(a,k)) for k in ("source","candidate","plan","inventory","report","policy","evidence","after_inventory","after_report","before_png","after_png")))
+        v=verify(read(a.source,MAX_SVG_BYTES),read(a.candidate,MAX_SVG_BYTES),*(read(getattr(a,k)) for k in ("plan","inventory","report","policy","evidence","after_inventory","after_report")),read(a.before_png,64*1024*1024),read(a.after_png,64*1024*1024))
         with Path(a.out).open("xb") as f:f.write(dump(v))
         if v["status"]=="blocked":raise SystemExit(1)
     else:

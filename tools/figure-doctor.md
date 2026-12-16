@@ -20,7 +20,7 @@ For a simple static SVG (no browser, no execution of the SVG):
 
 ```bash
 python tools/figure_doctor_inventory.py figure.svg --out inventory.json
-node tools/figure-doctor.mjs inventory.json --width-mm 90 --report diagnosis.json --overlay issues.svg [--cvd-swatches swatches.svg]
+node tools/figure-doctor.mjs inventory.json --width-mm 90 --report diagnosis.json --overlay issues.svg
 ```
 
 Use new output paths; report and overlay writes refuse existing paths. The inventory contains local text snippets, coordinates and other potentially unpublished information. Keep it local unless disclosure is approved. The overlay is a transparent, numbered coordinate map, not a copy of the source figure. Align its viewBox with the original in a trusted editor. Unlocated findings remain in JSON; overlapping annotations may require separate inspection. Do not open unknown SVG in an active renderer merely for diagnosis. The source file is never modified.
@@ -57,7 +57,7 @@ Bind declarations to the exact inventory bytes, not just the filename. Compute S
 ```
 
 ```bash
-node tools/figure-doctor.mjs inventory.json --manifest figure-evidence.json --width-mm 90 --min-text-pt 7
+node tools/figure-doctor.mjs inventory.json --manifest figure-evidence.json --width-mm 90 --min-text-pt 7 [--cvd-swatches swatches.svg]
 ```
 
 Additional optional fields (see the executable benchmark fixture for complete examples):
@@ -109,10 +109,9 @@ Every finding has rule ID, numbered message, level, evidence basis, source, reme
 ## Verification and limitations
 
 ```bash
-node --test tools/figure-doctor.test.mjs
+node tools/run-tests.mjs
 node tools/figure-doctor-benchmark.mjs
 python -m unittest discover -s tools -p 'test_figure_doctor*.py'
-node --test tools/core.test.mjs
 ```
 
 The deterministic benchmark contains 22 authored normalized inventories, five clean/legitimate-exception controls, and 19 planted rule occurrences across 15 automatic rules (including joint defects). Read-back core and benchmark functions executed in a JS isolate: 19 detected, zero missed, zero extra rule occurrences. Five committed JS test bodies passed in an assertion harness (not native Node CLI/IO integration). Fixture cases are deliberately aligned with the rule definitions; not independent detection accuracy, sensitivity/specificity or biological-figure validation.

@@ -48,7 +48,7 @@ def main():
     model=cvd.get("model") if isinstance(cvd.get("model"),dict) else {}
     matrices=model.get("matrices") if isinstance(model.get("matrices"),dict) else None
     canvas=r.get("canvas") if isinstance(r.get("canvas"),dict) else {}
-    if model.get("name")!="Machado2009 endpoint matrices" or model.get("severity")!=1 or not matrices:
+    if model.get("name")!="Machado2009 endpoint matrices" or model.get("severity")!=1 or not matrices or not all(k in matrices for k in ("protanopia","deuteranopia","tritanopia")):
         p.error("Missing supported CVD model declaration")
     from io import BytesIO
     with Image.open(BytesIO(raw)) as image:

@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from azml_py.io_safe import read_bounded_bytes, sha256_bytes, write_json_lf
-from azml_py.svg_safe import MAX_SVG_BYTES as MAX_BYTES, SVG_NS as NS
+from azml_py.svg_safe import MAX_SVG_BYTES as MAX_BYTES, MAX_SVG_DEPTH, MAX_SVG_ELEMENTS, SVG_NS as NS
 
 NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:px)?\Z")
 
@@ -90,7 +90,7 @@ def inspect_svg(raw):
     def walk(e, depth=0):
         nonlocal skipped, visited
         visited += 1
-        if depth > 64 or visited > 20000:
+        if depth > MAX_SVG_DEPTH or visited > MAX_SVG_ELEMENTS:
             raise ValueError("SVG traversal budget exceeded")
         tag = e.tag
         a = e.attrib
@@ -271,7 +271,10 @@ def main():
         p.error(str(exc))
     inv=inspect_svg(raw)
     if args.out:
-        write_json_lf(args.out,inv)
+        try:
+            write_json_lf(args.out,inv)
+        except FileExistsError:
+            p.error("Output path already exists")
     else:
         print(json.dumps(inv,allow_nan=False,indent=2))
 

@@ -1,6 +1,9 @@
 /* Machado et al. 2009 severity 1.0 numerical coefficients, applied in linear sRGB.
    DOI 10.1109/TVCG.2009.113; values cross-checked against palettecore R/cvd.R.
    D65 CIELAB Euclidean distance is a screening proxy, not a CVD observer model. */
+import {linToSrgb as srgb,hexToLinearRGB as rgb,linearLuminance as Y,linearContrast as ratio} from './lib/color.mjs';
+import {isObj as obj,nonempty as str,escapeXML as esc} from './lib/common.mjs';
+
 export const matrices={
  protanopia:[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]],
  deuteranopia:[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.011820,.042940,.968881]],
@@ -12,8 +15,6 @@ export const cvdRules={
  "CVD-002":{source:"S06",level:"advisory",remedy:"Review declared cue differences on actual marks and in the legend; ensure the cue remains readable."},
  "CVD-003":{source:"S06; Machado2009",level:"advisory",remedy:"Inspect simulated foreground/background contrast and consider a darker or lighter text/mark."}
 };
-import {linToSrgb as srgb,hexToLinearRGB as rgb,linearLuminance as Y,linearContrast as ratio} from './lib/color.mjs';
-import {isObj as obj,nonempty as str} from './lib/common.mjs';
 const clip=x=>Math.max(0,Math.min(1,x));
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 export function simulate(h,mode){
@@ -83,7 +84,6 @@ export function cvdAudit(c){
  }
  return {coverage,findings,model:{name:"Machado2009 endpoint matrices",severity:1,conditions,matrices,metric:"DeltaE76, CIELAB D65, clipped unquantized linear sRGB",threshold},groups,contrastPairs,nonClaim:"Simulation proxy, not individual perception, accessibility certification or final-render validation. Grayscale is an additional luminance view, not a CVD type."};
 }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function swatchSVG(report){
  const w=760,row=27,h=60+report.groups.reduce((n,g)=>n+row*(g.categories.length+1),0);
  if(h>20000)throw Error("Swatch sheet too large");

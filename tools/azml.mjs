@@ -16,11 +16,12 @@ const options=args=>{const result={};for(let i=0;i<args.length;i+=2){const k=arg
 function only(o,keys){for(const k of Object.keys(o))if(!keys.includes(k))throw Error('Unknown option: '+k)}
 async function confined(dir,p){if(!safePath(p))throw Error('Unsafe path: '+p);const f=await realpath(resolve(dir,p)),r=relative(dir,f);if(!r||r==='..'||r.startsWith('..'+sep)||resolve(dir,r)!==f)throw Error('Outside project: '+p);if(!(await stat(f)).isFile())throw Error('Not a file: '+p);return f}
 async function studyEngine(){
- const paths=['studies/chromatic.js','studies/geometry.js','tools/export.mjs','kit/tokens.css'];
+ const paths=['studies/chromatic.js','studies/geometry.js','tools/export.mjs','tools/lib/common.mjs','tools/lib/color.mjs','kit/tokens.css'];
  const sources=await Promise.all(paths.map(read));
- const sourceSHA256=sha(JSON.stringify(paths.map((p,i)=>[p,sources[i]])));
- const engine=runInNewContext(sources[0]+'\n'+sources[1]+'\n({color:AZMLColor,geometry:AZMLGeometry})',{}, {timeout:1000});
- const tokens=Object.fromEntries([...sources[3].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));
+ const byPath=Object.fromEntries(paths.map((p,i)=>[p,sources[i]]));
+ const sourceSHA256=sha(JSON.stringify(paths.map(p=>[p,byPath[p]])));
+ const engine=runInNewContext(byPath['studies/chromatic.js']+'\n'+byPath['studies/geometry.js']+'\n({color:AZMLColor,geometry:AZMLGeometry})',{}, {timeout:1000});
+ const tokens=Object.fromEntries([...byPath['kit/tokens.css'].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));
  return {engine,sourceSHA256,tokens};
 }
 async function generateStudy(study,raw){

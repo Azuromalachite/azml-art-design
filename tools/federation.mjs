@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {HEX as hex,luminance,contrast} from './lib/color.mjs';
-import {isObj as object,nonempty,SHA256_RE as digest,sha256 as sha} from './lib/common.mjs';
+import {isObj as object,nonempty,SHA256_RE as digest,sha256 as sha,readBoundedFile} from './lib/common.mjs';
 
 export {luminance,contrast};
 
@@ -113,7 +113,7 @@ async function main(){
   return;
  }
  if(cmd==='check'&&(args.length===1||args.length===2&&args[1]==='--release')){
-  const m=JSON.parse(await readFile(resolve(args[0]),'utf8'));
+  const m=JSON.parse((await readBoundedFile(resolve(args[0]),8*1024*1024)).toString('utf8'));
   const r=figureIssues(c,hash,m,args[1]==='--release');
   console.log(JSON.stringify(r,null,2));if(r.errors.length)process.exitCode=1;return;
  }

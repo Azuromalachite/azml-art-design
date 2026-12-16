@@ -1,5 +1,6 @@
 // Shared validation, hashing, bounded regular-file I/O, and scientific enums.
 import {createHash} from 'node:crypto';
+import {constants as fsConstants} from 'node:fs';
 import {open} from 'node:fs/promises';
 
 export const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -13,7 +14,8 @@ export const escapeXML = x => String(x)
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
   .replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;');
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&apos;');
 
 export const OBSERVATION_STATES = Object.freeze([
   'measured',
@@ -33,15 +35,23 @@ export const EVIDENCE_KINDS = Object.freeze([
 ]);
 
 /**
- * Open a regular file descriptor, verify it is a regular file (rejecting FIFOs/devices),
- * and read at most `limit` bytes without a stat-then-read TOCTOU window.
+ * Open a regular file non-blockingly (preventing POSIX FIFO hangs), verify via
+ * fstat that it is a regular file, and read at most `limit` bytes.
  */
 export async function readBoundedFile(path, limit = 8 * 1024 * 1024) {
-  const fh = await open(path, 'r');
+  if (!Number.isSafeInteger(limit) || limit < 0) throw Error('Invalid byte limit');
+  const flags = fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0);
+  const fh = await open(path, flags);
   try {
     const st = await fh.stat();
     if (!st.isFile()) throw Error('Regular file required');
     if (st.size > limit) throw Error('Input exceeds byte budget');
+    if (limit === 0) {
+      const probe = Buffer.allocUnsafe(1);
+      const {bytesRead} = await fh.read(probe, 0, 1, null);
+      if (bytesRead > 0) throw Error('Input exceeds byte budget');
+      return Buffer.alloc(0);
+    }
     const chunks = [];
     let total = 0;
     const chunkSize = Math.min(65536, limit + 1);

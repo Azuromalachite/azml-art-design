@@ -1,8 +1,8 @@
 /* Optional declaration-level scientific semantics. No inference from pixels. */
-import {isObj as obj,nonempty as str,OBSERVATION_STATES as states,EVIDENCE_KINDS as evidence} from './lib/common.mjs';
+import {isObj as obj,nonempty as str,near as nearTol,OBSERVATION_STATES as states,EVIDENCE_KINDS as evidence} from './lib/common.mjs';
 const num=Number.isFinite;
 const nat=x=>Number.isSafeInteger(x)&&x>=0;
-const near=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+const near=(a,b)=>nearTol(a,b,1e-8);
 function require_(ok,msg){if(!ok)throw Error("Semantic contract: "+msg);}
 const kinds=["confidence","credible","prediction","sd","sem","quantile","range","none"];
 export const semanticRules={

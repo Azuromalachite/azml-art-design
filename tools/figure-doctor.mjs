@@ -5,7 +5,7 @@ import {writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {HEX as hex,luminance,contrast} from './lib/color.mjs';
-import {isObj as obj,nonempty as str,isSha256,sha256 as sha,near,readBoundedFile as bounded,OBSERVATION_STATES,EVIDENCE_KINDS} from './lib/common.mjs';
+import {isObj as obj,nonempty as str,isSha256,sha256 as sha,near,escapeXML as esc,readBoundedFile as bounded,OBSERVATION_STATES,EVIDENCE_KINDS} from './lib/common.mjs';
 import {semanticAudit,semanticRules} from './figure-doctor-semantics.mjs';
 import {cvdAudit,cvdRules,swatchSVG} from './figure-doctor-cvd.mjs';
 
@@ -79,7 +79,7 @@ export function diagnose(i,m=null,options={}){
  const {widthMM=i.render?.actualWidthMM??null,minTextPt=7,inventorySHA256=null}=options;
  if(widthMM!==null&&(!finite(widthMM)||widthMM<=0||widthMM>10000))fail("Invalid final width");
  if(!finite(minTextPt)||minTextPt<=0||minTextPt>100)fail("Invalid text threshold");
- if(m!==null&&(!obj(m)||m.schemaVersion!==1||typeof inventorySHA256!=="string"||!/^[a-f0-9]{64}$/.test(inventorySHA256)||m.inventorySHA256!==inventorySHA256))fail("Evidence manifest does not match inventory digest");
+ if(m!==null&&(!obj(m)||m.schemaVersion!==1||!isSha256(inventorySHA256)||m.inventorySHA256!==inventorySHA256))fail("Evidence manifest does not match inventory digest");
  const findings=[],coverage=Object.fromEntries(Object.keys(rules).map(k=>[k,{status:"not-evaluated",reason:"Required evidence unavailable or human judgment required"}]));
  const checked=(id,reason)=>{coverage[id]={status:"evaluated-with-limits",reason};};
  const add=(id,message,location=null,level=rules[id].level,basis="inventory")=>{
@@ -222,7 +222,6 @@ export function diagnose(i,m=null,options={}){
  coverage["LAY-001"]={status:"human-review",reason:"Alignment, whitespace and reading order require final-render inspection."};
  return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,render:i.render??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,semantics,cvd,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
 }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function overlay(report){
  const {width:w,height:h}=report.canvas;
  // Safe diagnostic map, not the original artwork. Preserve coordinate space.
