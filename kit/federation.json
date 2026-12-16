@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "status": "pilot",
+  "name": "AZML research federation",
+  "foundation": "kit/tokens.json",
+  "note": "Project accents are editorial only. Scientific colors follow data semantics, not project identity.",
+  "profiles": {
+    "reference-atlas": {
+      "accent": "#236B61",
+      "wash": "#E4F0EB",
+      "intent": "Taxonomy, specimens, comparative biological reference panels"
+    },
+    "geometric-methods": {
+      "accent": "#294D68",
+      "wash": "#E6EEF4",
+      "intent": "Mathematical geometry, representation and methodological studies"
+    },
+    "statistical-inference": {
+      "accent": "#6A527E",
+      "wash": "#F0EAF4",
+      "intent": "Uncertainty, inference and measurement limits"
+    },
+    "community-systems": {
+      "accent": "#646B32",
+      "wash": "#F0F1E4",
+      "intent": "Ecological interactions and community organization"
+    },
+    "scaling-dynamics": {
+      "accent": "#89512D",
+      "wash": "#F6EBE2",
+      "intent": "Scaling, spatial dynamics and time series"
+    },
+    "structural-chemistry": {
+      "accent": "#854A63",
+      "wash": "#F5E8EE",
+      "intent": "Molecular structure, chemical mechanisms and physical state"
+    },
+    "general": {
+      "accent": "#294D68",
+      "wash": "#E6EEF4",
+      "intent": "Unassigned or mixed research projects"
+    }
+  },
+  "figure": {
+    "background": "#FFFFFF",
+    "ink": "#202E32",
+    "muted": "#526267",
+    "hairline": "#C7CDC9",
+    "missing": "#767676",
+    "fontFamily": "sans-serif",
+    "fontFallback": [
+      "Instrument Sans",
+      "Arial",
+      "IBM Plex Sans",
+      "DejaVu Sans"
+    ],
+    "bodyPt": 8,
+    "labelPt": 9,
+    "panelPt": 10,
+    "strokePt": 0.65,
+    "axisPt": 0.6,
+    "markerPt": 4,
+    "exportDpi": 300,
+    "note": "Working defaults at final size; venue or accessibility requirements may override. No mandated venue dimensions."
+  },
+  "scientific": {
+    "categorical": {
+      "reference": "Okabe–Ito",
+      "colors": [
+        "#E69F00",
+        "#56B4E9",
+        "#009E73",
+        "#F0E442",
+        "#0072B2",
+        "#D55E00",
+        "#CC79A7",
+        "#000000"
+      ],
+      "note": "Assign explicitly; redundant marker or line cues; light colors need review."
+    },
+    "sequential": {
+      "reference": "viridis",
+      "alternatives": [
+        "cividis"
+      ],
+      "note": "Named library map; record version and direction."
+    },
+    "diverging": {
+      "reference": "RdBu_r",
+      "note": "Meaningful reference center required."
+    },
+    "cyclic": {
+      "reference": "twilight",
+      "note": "Period, origin and units required."
+    },
+    "none": {
+      "note": "No data encoded by color; state reason."
+    }
+  },
+  "requiredReview": [
+    "evidence",
+    "encoding",
+    "zeroMissing",
+    "accessibility",
+    "composition",
+    "delivery",
+    "integrity"
+  ],
+  "sourceReferences": [
+    "DESIGN.md",
+    "style/visual-grammar.md",
+    "style/scientific-color.md",
+    "style/figure-review.md",
+    "tools/governance.md"
+  ],
+  "nonClaim": "A portable starting point; no palette certification, automatic aesthetic scoring, publication compliance, or scientific validation."
+}
