@@ -51,6 +51,7 @@ function colorFamily(h){
 }
 export function validateInventory(i){
  if(!obj(i)||i.schemaVersion!==1||!["svg-estimate","matplotlib-rendered","synthetic"].includes(i.kind)||!obj(i.canvas)||!finite(i.canvas.width)||!finite(i.canvas.height)||i.canvas.width<=0||i.canvas.height<=0||i.canvas.width>1e7||i.canvas.height>1e7)fail("Invalid inventory/canvas");
+ if(i.sourceSHA256!==undefined&&(typeof i.sourceSHA256!=="string"||!/^[a-f0-9]{64}$/.test(i.sourceSHA256)))fail("Invalid source digest");
  if(!Array.isArray(i.limitations)||i.limitations.some(x=>!str(x)))fail("Missing coverage limitations");
  const ids=new Set();
  for(const t of arr(i.texts,"texts")){
@@ -193,14 +194,14 @@ export function diagnose(i,m=null,options={}){
  // These are prompts, not automatic findings about the artifact.
  coverage["SAL-001"]={status:"human-review",reason:"Attention and relevance require the intended task and reader feedback."};
  coverage["LAY-001"]={status:"human-review",reason:"Alignment, whitespace and reading order require final-render inspection."};
- return {schemaVersion:1,kind:i.kind,inventorySHA256,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
+ return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function overlay(report){
  const {width:w,height:h}=report.canvas;
  // Safe diagnostic map, not the original artwork. Preserve coordinate space.
- const scale=Math.max(w,h)/700;
- let b='<rect x="0" y="0" width="'+w+'" height="'+h+'" fill="#FFFFFF" stroke="#B6C4CA"/>';
+ const scale=Math.min(w,h)/500;
+ let b='<rect x="0" y="0" width="'+w+'" height="'+h+'" fill="none" stroke="#B6C4CA"/>';
  for(const f of report.findings){if(!f.location)continue;const r=f.location,x=Math.max(0,Math.min(w,r.x)),y=Math.max(0,Math.min(h,r.y)),x2=Math.max(x,Math.min(w,r.x+r.w)),y2=Math.max(y,Math.min(h,r.y+r.h));
   b+='<rect x="'+x+'" y="'+y+'" width="'+(x2-x)+'" height="'+(y2-y)+'" fill="#D55E00" fill-opacity=".1" stroke="#D55E00" stroke-width="'+(1.5*scale)+'"/><text x="'+Math.min(w-8*scale,Math.max(2*scale,x))+'" y="'+Math.min(h-2*scale,Math.max(12*scale,y+12*scale))+'" font-family="sans-serif" font-size="'+(12*scale)+'" fill="#202E32">'+esc(f.number)+'</text>';
  }
