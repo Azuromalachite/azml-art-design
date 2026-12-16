@@ -51,8 +51,10 @@ def prepare(raw, width_mm, dpi):
                 raise ValueError("External or active attribute refused")
         if e.tag==NS+"style" and re.search(r"url\s*\(|@|\\|animation|transition|expression\s*\(",e.text or "",re.I):
             raise ValueError("Unsupported stylesheet feature")
-        if e.tag==NS+"style" and len(e):
-            raise ValueError("Nested stylesheet refused")
+        if e.tag in {NS+x for x in ("style","title","desc","metadata")} and len(e):
+            raise ValueError("Nested metadata/stylesheet refused")
+        if "style" in e.attrib and re.search(r"animation|transition|expression\s*\(",e.attrib["style"],re.I):
+            raise ValueError("Dynamic inline style refused")
     w=round(width_mm*dpi/25.4)
     h=round(w*v[3]/v[2])
     if min(w,h)<1 or max(w,h)>10000 or w*h>MAX_PIXELS:
@@ -60,7 +62,7 @@ def prepare(raw, width_mm, dpi):
     root.set("width",str(w))
     root.set("height",str(h))
     root.set("style",root.get("style","")+";width:"+str(w)+"px!important;height:"+str(h)+"px!important;display:block!important;margin:0!important;")
-    ET.register_namespace("",NS)
+    ET.register_namespace("",NS[1:-1])
     svg=ET.tostring(root,encoding="unicode")
     # XML serialization can escape HTML raw-text CSS; restrict CSS to static simple text.
     if "</style" in (s.lower().replace("</style>","")):
@@ -69,7 +71,9 @@ def prepare(raw, width_mm, dpi):
 
 
 MEASURE = r"""() => {
- const root=document.querySelector('body > svg'), r=root.getBoundingClientRect();
+ const root=document.querySelector('body > svg');
+ if(!root)throw Error('SVG root not found');
+ const r=root.getBoundingClientRect();
  const expected={width:innerWidth,height:innerHeight};
  if(Math.abs(r.x)>0.01||Math.abs(r.y)>0.01||Math.abs(r.width-expected.width)>0.01||Math.abs(r.height-expected.height)>0.01)throw Error('Unexpected SVG viewport');
  const texts=[],marks=[],skipped={hidden:0,complexText:0,invalid:0}, fonts=new Set();
@@ -97,6 +101,31 @@ MEASURE = r"""() => {
 }"""
 
 
+def platform_fonts(context,page,data):
+    """CDP reports faces actually used for glyphs; failure remains a coverage gap."""
+    session=context.new_cdp_session(page)
+    try:
+        session.send("DOM.enable")
+        session.send("CSS.enable")
+        doc=session.send("DOM.getDocument")["root"]["nodeId"]
+        root=session.send("DOM.querySelector",{"nodeId":doc,"selector":"body > svg"})["nodeId"]
+        nodes=session.send("DOM.querySelectorAll",{"nodeId":root,"selector":"text,rect,circle,ellipse"})["nodeIds"]
+        resolved=0
+        for t in data["texts"]:
+            index=int(t["id"].split("-")[-1])-1
+            try:
+                fonts=session.send("CSS.getPlatformFontsForNode",{"nodeId":nodes[index]})["fonts"]
+                t["platformFonts"]=fonts
+                resolved+=bool(fonts)
+            except Exception:
+                t["platformFonts"]=None
+        return {"status":"reported","nonemptyTextRecords":resolved,"textRecords":len(data["texts"])}
+    except Exception as exc:
+        return {"status":"unavailable","reason":type(exc).__name__}
+    finally:
+        session.detach()
+
+
 def inspect_rendered(raw, width_mm, dpi=300, executable=None, trusted_no_sandbox=False):
     from playwright.sync_api import sync_playwright
     svg,w,h=prepare(raw,width_mm,dpi)
@@ -107,11 +136,12 @@ def inspect_rendered(raw, width_mm, dpi=300, executable=None, trusted_no_sandbox
             context.route("**/*",lambda route: route.abort())
             page=context.new_page()
             page.set_default_timeout(15000)
-            page.set_content('<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>html,body{margin:0;padding:0;background:white;overflow:hidden}</style>'+svg,wait_until="load")
+            page.set_content('<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>html,body{margin:0;padding:0;background:white;overflow:hidden}</style><body>'+svg+'</body>',wait_until="load")
             page.evaluate("document.fonts.ready.then(()=>true)")
             data=page.evaluate(MEASURE)
             if len(data["texts"])>1500 or len(data["marks"])>5000:
                 raise ValueError("Inventory budget exceeded")
+            data["fontInspection"]=platform_fonts(context,page,data)
             preview=page.screenshot(timeout=15000,animations="disabled")
             data.update(schemaVersion=1,kind="svg-rendered",axes=[],bars=[],sourceSHA256=hashlib.sha256(raw).hexdigest(),
                 render={"browser":browser.version,"playwright":importlib.metadata.version("playwright"),"dpi":dpi,
@@ -119,9 +149,9 @@ def inspect_rendered(raw, width_mm, dpi=300, executable=None, trusted_no_sandbox
                         "sandboxRequested":not trusted_no_sandbox,"previewSHA256":hashlib.sha256(preview).hexdigest()},
                 limitations=["Trusted static subset only; no external assets, paths-to-text recovery or arbitrary SVG support.",
                     "Browser axis-aligned bounds, not ink outlines, clipping, occlusion or proof of actual glyph coverage.",
-                    "Computed font family is a requested stack, not verified installed face; local fallback may vary.",
+                    "Computed font family is a requested stack; optional CDP platformFonts report used faces, not missing-glyph certification. Local fallback may vary.",
                     "Complex nested text skipped; selected rect/circle/ellipse only; no scientific axes/artists recovered.",
-                    "Font size uses minimum linear screen scale; intended-width conversion is nominal and pixel-rounded.",
+                    "Font size uses minimum linear screen scale; intended-width conversion is nominal and pixel-rounded. CSS viewport-dependent layout can vary with requested raster size.",
                     "PNG pixel count reflects requested DPI; PNG metadata and journal print calibration are not asserted."])
             return data,preview
         finally:
