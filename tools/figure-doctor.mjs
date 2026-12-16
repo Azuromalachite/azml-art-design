@@ -50,9 +50,13 @@ function colorFamily(h){
  return r>g+45&&r>b+45?"red":g>r+45&&g>b+45?"green":"other";
 }
 export function validateInventory(i){
- if(!obj(i)||i.schemaVersion!==1||!["svg-estimate","matplotlib-rendered","synthetic"].includes(i.kind)||!obj(i.canvas)||!finite(i.canvas.width)||!finite(i.canvas.height)||i.canvas.width<=0||i.canvas.height<=0||i.canvas.width>1e7||i.canvas.height>1e7)fail("Invalid inventory/canvas");
+ if(!obj(i)||i.schemaVersion!==1||!["svg-estimate","svg-rendered","matplotlib-rendered","synthetic"].includes(i.kind)||!obj(i.canvas)||!finite(i.canvas.width)||!finite(i.canvas.height)||i.canvas.width<=0||i.canvas.height<=0||i.canvas.width>1e7||i.canvas.height>1e7)fail("Invalid inventory/canvas");
  if(i.sourceSHA256!==undefined&&(typeof i.sourceSHA256!=="string"||!/^[a-f0-9]{64}$/.test(i.sourceSHA256)))fail("Invalid source digest");
  if(!Array.isArray(i.limitations)||i.limitations.some(x=>!str(x)))fail("Missing coverage limitations");
+ if(i.kind==="svg-rendered"){
+  const r=i.render;
+  if(!obj(r)||!finite(r.dpi)||r.dpi<72||r.dpi>600||!finite(r.actualWidthMM)||!finite(r.actualHeightMM)||!near(r.actualWidthMM,i.canvas.width*25.4/r.dpi)||!near(r.actualHeightMM,i.canvas.height*25.4/r.dpi)||typeof r.previewSHA256!=="string"||!/^[a-f0-9]{64}$/.test(r.previewSHA256)||!i.sourceSHA256)fail("Invalid rendered SVG size/digest receipt");
+ }
  const ids=new Set();
  for(const t of arr(i.texts,"texts")){
   if(!obj(t)||!str(t.id)||ids.has(t.id)||!box(t.box)||!finite(t.size)||t.size<=0||!["estimated","rendered"].includes(t.precision))fail("Invalid text record");
@@ -77,7 +81,7 @@ export function validateInventory(i){
 }
 export function diagnose(i,m=null,options={}){
  validateInventory(i);
- const {widthMM=null,minTextPt=7,inventorySHA256=null}=options;
+ const {widthMM=i.render?.actualWidthMM??null,minTextPt=7,inventorySHA256=null}=options;
  if(widthMM!==null&&(!finite(widthMM)||widthMM<=0||widthMM>10000))fail("Invalid final width");
  if(!finite(minTextPt)||minTextPt<=0||minTextPt>100)fail("Invalid text threshold");
  if(m!==null&&(!obj(m)||m.schemaVersion!==1||typeof inventorySHA256!=="string"||!/^[a-f0-9]{64}$/.test(inventorySHA256)||m.inventorySHA256!==inventorySHA256))fail("Evidence manifest does not match inventory digest");
@@ -91,7 +95,7 @@ export function diagnose(i,m=null,options={}){
  if(i.texts.length){
   checked("GEO-001","Pairwise axis-aligned text boxes; possible intentional overlap or bounding-box false positive.");
   checked("GEO-002","Text extent versus inventory canvas, not every artist or clip path.");
-  if(widthMM!==null)checked("TYP-001","User-selected final width and advisory threshold; uniform scaling assumed.");
+  if(widthMM!==null)checked("TYP-001","Final width from user or rendered receipt and advisory threshold; uniform scaling assumed.");
   for(let j=0;j<i.texts.length;j++){
    const t=i.texts[j],b=t.box,level=t.precision==="estimated"?"advisory":"warning";
    if(area(b)>0&&inter(b,canvas)<area(b)-Math.max(1,area(b)*.005))add("GEO-002",t.id+" extends beyond canvas",b,level,t.precision);
@@ -194,7 +198,7 @@ export function diagnose(i,m=null,options={}){
  // These are prompts, not automatic findings about the artifact.
  coverage["SAL-001"]={status:"human-review",reason:"Attention and relevance require the intended task and reader feedback."};
  coverage["LAY-001"]={status:"human-review",reason:"Alignment, whitespace and reading order require final-render inspection."};
- return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
+ return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,render:i.render??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function overlay(report){
@@ -213,7 +217,7 @@ async function main(){
  if(!path||path==="--help"){console.log("node tools/figure-doctor.mjs INVENTORY.json [--manifest JSON] [--width-mm N] [--min-text-pt N] [--report NEW.json] [--overlay NEW.svg]");return;}
  const flags={};for(let j=0;j<rest.length;j+=2){const k=rest[j];if(!["--manifest","--width-mm","--min-text-pt","--report","--overlay"].includes(k)||Object.hasOwn(flags,k)||!rest[j+1])fail("Invalid option "+k);flags[k]=rest[j+1];}
  const bytes=await bounded(path),m=flags["--manifest"]?JSON.parse(await bounded(flags["--manifest"])):null;
- const r=diagnose(JSON.parse(bytes),m,{inventorySHA256:sha(bytes),widthMM:flags["--width-mm"]===undefined?null:Number(flags["--width-mm"]),minTextPt:flags["--min-text-pt"]===undefined?7:Number(flags["--min-text-pt"])});
+ const r=diagnose(JSON.parse(bytes),m,{inventorySHA256:sha(bytes),widthMM:flags["--width-mm"]===undefined?undefined:Number(flags["--width-mm"]),minTextPt:flags["--min-text-pt"]===undefined?7:Number(flags["--min-text-pt"])});
  const json=JSON.stringify(r,null,2)+"\n";
  if(flags["--report"])await writeFile(flags["--report"],json,{flag:"wx"});
  if(flags["--overlay"])await writeFile(flags["--overlay"],overlay(r),{flag:"wx"});
