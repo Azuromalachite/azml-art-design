@@ -39,16 +39,19 @@ def main():
     raw=a.preview.read_bytes()
     rb=a.report.read_bytes()
     r=json.loads(rb)
-    if r.get("kind")!="svg-rendered" or r.get("render",{}).get("previewSHA256")!=digest(raw):
+    render=r.get("render") if isinstance(r,dict) and isinstance(r.get("render"),dict) else {}
+    if not isinstance(r,dict) or r.get("kind")!="svg-rendered" or render.get("previewSHA256")!=digest(raw):
         p.error("Preview digest does not match rendered diagnostic report")
-    model=r.get("cvd",{}).get("model",{})
-    if model.get("name")!="Machado2009 endpoint matrices" or model.get("severity")!=1:
+    cvd=r.get("cvd") if isinstance(r.get("cvd"),dict) else {}
+    model=cvd.get("model") if isinstance(cvd.get("model"),dict) else {}
+    matrices=model.get("matrices") if isinstance(model.get("matrices"),dict) else None
+    canvas=r.get("canvas") if isinstance(r.get("canvas"),dict) else {}
+    if model.get("name")!="Machado2009 endpoint matrices" or model.get("severity")!=1 or not matrices:
         p.error("Missing supported CVD model declaration")
-    matrices=model["matrices"]
     from io import BytesIO
     with Image.open(BytesIO(raw)) as image:
         w,h=image.size
-        if image.format!="PNG" or image.mode!="RGB" or image.info.get("icc_profile") or w*h>20_000_000 or (w,h)!=(r["canvas"]["width"],r["canvas"]["height"]):
+        if image.format!="PNG" or image.mode!="RGB" or image.info.get("icc_profile") or w*h>20_000_000 or (w,h)!=(canvas.get("width"),canvas.get("height")):
             p.error("Expected bounded RGB renderer PNG without embedded ICC profile")
         pixels=np.asarray(image)
     a.out.mkdir(exist_ok=False)
@@ -64,7 +67,8 @@ def main():
         outputs.append({"mode":mode,"sha256":digest(out.read_bytes()),"clippedPixels":clipped})
     receipt={"sourcePreviewSHA256":digest(raw),"reportSHA256":digest(rb),"model":model,"dimensions":[w,h],"outputs":outputs,
              "nonClaim":"sRGB-assumed model simulations; not actual CVD perception or accessibility certification"}
-    (a.out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
+    with (a.out/"receipt.json").open("x",encoding="utf-8",newline="\n") as f:
+        f.write(json.dumps(receipt,indent=2)+"\n")
 
 if __name__=="__main__":
     main()

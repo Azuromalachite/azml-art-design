@@ -27,6 +27,17 @@ def read(path,limit=32*1024*1024):
 def dump(o):
     return (json.dumps(o,ensure_ascii=False,allow_nan=False,sort_keys=True,indent=2)+"\n").encode()
 
+def load_json_strict(raw):
+    def pairs(items):
+        out={}
+        for k,v in items:
+            need(k not in out,"Duplicate JSON key: "+k)
+            out[k]=v
+        return out
+    def reject_const(c):
+        raise ValueError("Non-finite JSON constant refused: "+c)
+    return json.loads(raw.decode("utf-8"),object_pairs_hook=pairs,parse_constant=reject_const)
+
 def tree(raw):
     need(len(raw)<=4*1024*1024,"SVG budget exceeded")
     s=raw.decode("utf-8-sig")
@@ -42,7 +53,7 @@ def tree(raw):
         need(total<=20000 and depth<=64,"Element/depth budget exceeded")
         stack.extend((child,depth+1) for child in reversed(list(e)))
         need(e.tag.startswith(NS) and e.tag[len(NS):] in TAGS and (e is root or e.tag!=NS+"svg"),"Unsupported SVG element")
-        need(not any(k.startswith("{") or k.lower().startswith("on") or k in ("style","class","href","src","filter","mask","clip-path") or re.search(r"url\s*\(|javascript:|data:|\\",v,re.I) for k,v in e.attrib.items()),"CSS, active or complex SVG refused")
+        need(not any(k.startswith("{") or k.lower().startswith("on") or k.lower() in ("style","class","href","src","filter","mask","clip-path") or re.search(r"url\s*\(|javascript:|data:|\\",v,re.I) for k,v in e.attrib.items()),"CSS, active or complex SVG refused")
         if e.tag in {NS+x for x in ("text","rect","circle","ellipse")}:
             nodes.append(e)
     return root,nodes
@@ -64,7 +75,7 @@ def protected(root,nodes,changes):
     return sha(dump(encode(root)))
 
 def bound_inventory(raw,inventory_bytes,report_bytes):
-    i=json.loads(inventory_bytes);r=json.loads(report_bytes)
+    i=load_json_strict(inventory_bytes);r=load_json_strict(report_bytes)
     need(i.get("kind")=="svg-rendered" and i.get("sourceSHA256")==sha(raw),"Rendered inventory/source digest mismatch")
     need(r.get("kind")==i["kind"] and r.get("sourceSHA256")==sha(raw) and r.get("inventorySHA256")==sha(inventory_bytes),"Report/inventory digest mismatch")
     need(r.get("canvas")==i.get("canvas") and r.get("render")==i.get("render"),"Render/report mismatch")
@@ -77,15 +88,17 @@ def bound_inventory(raw,inventory_bytes,report_bytes):
 
 def propose(raw,inventory_bytes,report_bytes,policy_bytes,evidence):
     i,r=bound_inventory(raw,inventory_bytes,report_bytes)
-    p=json.loads(policy_bytes)
-    need(p.get("version")==1 and p.get("sourceSHA256")==sha(raw) and p.get("evidenceSHA256")==sha(evidence),"Policy/source/evidence digest mismatch")
+    p=load_json_strict(policy_bytes)
+    need(isinstance(p,dict) and p.get("version")==1 and p.get("sourceSHA256")==sha(raw) and p.get("evidenceSHA256")==sha(evidence),"Policy/source/evidence digest mismatch")
     targets=p.get("targets")
     need(isinstance(targets,list) and 0<len(targets)<=100,"Explicit bounded target list required")
     root,nodes=tree(raw)
+    parents={child:parent for parent in root.iter() for child in parent}
     texts={t["id"]:t for t in i["texts"]}
     changes=[];refused=[];seen=set()
     for t in targets:
-        key=t.get("id","");m=ID.fullmatch(key)
+        need(isinstance(t,dict),"Target entry must be an object")
+        key=t.get("id","");m=ID.fullmatch(key) if isinstance(key,str) else None
         need(m and int(m[1])<=len(nodes) and key not in seen,"Invalid or duplicate target ID")
         seen.add(key);e=nodes[int(m[1])-1];record=texts.get(key)
         need(t.get("role")=="neutral-text" and e.tag==NS+"text" and not len(e) and record and (e.text or "").strip()==t.get("label")==record.get("label"),"Target must be explicitly declared plain neutral text with matching full label")
@@ -106,7 +119,6 @@ def propose(raw,inventory_bytes,report_bytes,policy_bytes,evidence):
         elif action=="contrast":
             old=e.get("fill","");background=t.get("background")
             # Ancestor opacity can change appearance; check every ancestor in the tree.
-            parents={child:parent for parent in root.iter() for child in parent}
             q=e
             while q is not None:
                 need(all(q.get(k,"1")=="1" for k in ("opacity","fill-opacity")) and q.get("stroke","none")=="none","Only opaque unstroked text supported")
@@ -132,7 +144,7 @@ def propose(raw,inventory_bytes,report_bytes,policy_bytes,evidence):
 
 def verify(raw,candidate,plan_bytes,inventory_bytes,report_bytes,policy_bytes,evidence,after_bytes,after_report_bytes,before_png,after_png):
     expected,plan=propose(raw,inventory_bytes,report_bytes,policy_bytes,evidence)
-    need(candidate==expected and json.loads(plan_bytes)==plan,"Candidate or plan differs from deterministic proposal")
+    need(candidate==expected and load_json_strict(plan_bytes)==plan,"Candidate or plan differs from deterministic proposal")
     a,ar=bound_inventory(raw,inventory_bytes,report_bytes)
     b,br=bound_inventory(candidate,after_bytes,after_report_bytes)
     need(a["canvas"]==b["canvas"] and all(a["render"][k]==b["render"][k] for k in ("dpi","actualWidthMM","actualHeightMM","browser","playwright","sandboxRequested")),"Incomparable render environments")
@@ -165,7 +177,7 @@ def verify(raw,candidate,plan_bytes,inventory_bytes,report_bytes,policy_bytes,ev
     return {"version":1,"status":"blocked" if blockers else "ready-for-human-review","blockers":blockers,"planSHA256":sha(plan_bytes),"candidateSHA256":sha(candidate),"sourceSHA256":sha(raw),"evidenceSHA256":sha(evidence),"beforePreviewSHA256":sha(before_png),"afterPreviewSHA256":sha(after_png),"beforeReportSHA256":sha(report_bytes),"afterReportSHA256":sha(after_report_bytes),"beforeCounts":counts(ar),"afterCounts":counts(br),"coverageChanged":ar["coverage"]!=br["coverage"],"nonClaim":"Protected XML and selected renderer checks only; contrast background is declared, not measured. Review every diagnostic, cue, caption and scientific receipt before adoption."}
 
 def review(verification,reviewer,note):
-    v=json.loads(verification)
+    v=load_json_strict(verification)
     need(v.get("status")=="ready-for-human-review" and not v.get("blockers") and not v.get("coverageChanged"),"Blocked or incomparable verification")
     need(reviewer.strip() and note.strip(),"Reviewer and rationale required")
     return {"version":1,"status":"human-review-recorded-not-applied","reviewer":reviewer,"note":note,"verificationSHA256":sha(verification),"candidateSHA256":v["candidateSHA256"],"evidenceSHA256":v["evidenceSHA256"],"nonClaim":"Operator attestation only, not authentication or automatic application."}

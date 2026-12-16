@@ -95,13 +95,14 @@ export function diagnose(i,m=null,options={}){
   findings.push({number:findings.length+1,rule:id,level,message,location,basis,source:rules[id].source,remedy:rules[id].remedy});
  };
  const canvas={x:0,y:0,w:i.canvas.width,h:i.canvas.height};
+ const offCanvas=b=>(area(b)>0&&inter(b,canvas)<area(b)-Math.max(1,area(b)*.005))||(inter(b,canvas)===0&&(b.x<0||b.y<0||b.x+b.w>canvas.w||b.y+b.h>canvas.h));
  if(i.texts.length){
   checked("GEO-001","Pairwise axis-aligned text boxes; possible intentional overlap or bounding-box false positive.");
   checked("GEO-002","Text extent versus inventory canvas, not every artist or clip path.");
   if(widthMM!==null)checked("TYP-001","Final width from user or rendered receipt and advisory threshold; uniform scaling assumed.");
   for(let j=0;j<i.texts.length;j++){
    const t=i.texts[j],b=t.box,level=t.precision==="estimated"?"advisory":"warning";
-   if(area(b)>0&&inter(b,canvas)<area(b)-Math.max(1,area(b)*.005))add("GEO-002",t.id+" extends beyond canvas",b,level,t.precision);
+   if(offCanvas(b))add("GEO-002",t.id+" extends beyond canvas",b,level,t.precision);
    if(widthMM!==null){const pt=t.size/i.canvas.width*widthMM*72/25.4;if(pt<minTextPt)add("TYP-001",t.id+" estimated final size "+pt.toFixed(2)+" pt below selected "+minTextPt+" pt",b,"advisory",t.precision);}
    for(let k=j+1;k<i.texts.length;k++){
     const u=i.texts[k],overlap=inter(b,u.box);
@@ -111,7 +112,7 @@ export function diagnose(i,m=null,options={}){
  }
  if(i.marks?.length){
   checked("GEO-002","Selected text and simple shape extents versus canvas; clip paths, stroke and intentional cropping not evaluated.");
-  for(const t of i.marks){const b=t.box;if(area(b)>0&&inter(b,canvas)<area(b)-Math.max(1,area(b)*.005))add("GEO-002",t.id+" shape extends beyond canvas",b,"advisory",t.precision);}
+  for(const t of i.marks){const b=t.box;if(offCanvas(b))add("GEO-002",t.id+" shape extends beyond canvas",b,"advisory",t.precision);}
  }
  const axes=new Map(i.axes.map(a=>[a.id,a])),bars=new Map(i.bars.map(b=>[b.id,b]));
  if(i.axes.some(a=>a.grid)){
@@ -136,30 +137,42 @@ export function diagnose(i,m=null,options={}){
     if(n)add("COL-001",n+" sampled luminance reversal(s) in declared "+p.direction+" sequence",null,"warning","declaration");
    }
    if(p.relationship==="categorical"){
-    const f=arr(p.colors,"palette colors",1024).map(colorFamily);if(typeof p.redundantEncoding!=="boolean")fail("Declare redundantEncoding boolean");
-    checked("COL-002","Simple RGB dominance heuristic, not a CVD model or proof of discriminability.");
-    if(f.includes("red")&&f.includes("green")&&!p.redundantEncoding)add("COL-002","Declared red/green categories lack redundant encoding",null,"warning","declaration");
+    const cols=arr(p.colors,"palette colors",1024);if(typeof p.redundantEncoding!=="boolean")fail("Declare redundantEncoding boolean");
+    if(cols.length){const f=cols.map(colorFamily);
+     checked("COL-002","Simple RGB dominance heuristic, not a CVD model or proof of discriminability.");
+     if(f.includes("red")&&f.includes("green")&&!p.redundantEncoding)add("COL-002","Declared red/green categories lack redundant encoding",null,"warning","declaration");
+    }
    }
   }
   if(m.textPairs!==undefined){
-   checked("COL-003","Declared opaque flat RGB text pairs; 4.5:1 conservative advisory threshold, not publication standard.");
-   for(const p of arr(m.textPairs,"text pairs")){if(!obj(p)||!str(p.id))fail("Invalid text pair");const c=contrast(p.foreground,p.background);if(c<4.5)add("COL-003",p.id+" declared contrast "+c.toFixed(2)+":1",null,"advisory","declaration");}
+   const pairs=arr(m.textPairs,"text pairs");
+   if(pairs.length){
+    checked("COL-003","Declared opaque flat RGB text pairs; 4.5:1 conservative advisory threshold, not publication standard.");
+    const seen=new Set();
+    for(const p of pairs){if(!obj(p)||!str(p.id)||seen.has(p.id))fail("Invalid text pair");seen.add(p.id);const c=contrast(p.foreground,p.background);if(c<4.5)add("COL-003",p.id+" declared contrast "+c.toFixed(2)+":1",null,"advisory","declaration");}
+   }
   }
   if(m.comparisonGroups!==undefined){
-   checked("NAV-001","Explicit comparability groups only; exact scale type and tolerant ordered limit comparison.");
-   for(const g of arr(m.comparisonGroups,"comparison groups")){
-    if(!obj(g)||!["x","y"].includes(g.dimension)||!Array.isArray(g.axes)||g.axes.length<2||new Set(g.axes).size!==g.axes.length||g.axes.some(id=>!axes.has(id)))fail("Invalid comparison group");
-    const a=axes.get(g.axes[0]),k=g.dimension;
-    for(const id of g.axes.slice(1)){const b=axes.get(id);if(a[k+"scale"]!==b[k+"scale"]||!a[k+"lim"].every((v,j)=>near(v,b[k+"lim"][j])))add("NAV-001",a.id+" and "+id+" have different declared comparable "+k+" scales",b.box,"warning","inventory+declaration");}
+   const groups=arr(m.comparisonGroups,"comparison groups");
+   if(groups.length){
+    checked("NAV-001","Explicit comparability groups only; exact scale type and tolerant ordered limit comparison.");
+    for(const g of groups){
+     if(!obj(g)||!["x","y"].includes(g.dimension)||!Array.isArray(g.axes)||g.axes.length<2||new Set(g.axes).size!==g.axes.length||g.axes.some(id=>!axes.has(id)))fail("Invalid comparison group");
+     const a=axes.get(g.axes[0]),k=g.dimension;
+     for(const id of g.axes.slice(1)){const b=axes.get(id);if(a[k+"scale"]!==b[k+"scale"]||!a[k+"lim"].every((v,j)=>near(v,b[k+"lim"][j])))add("NAV-001",a.id+" and "+id+" have different declared comparable "+k+" scales",b.box,"warning","inventory+declaration");}
+    }
    }
   }
   if(m.areaMarks!==undefined){
-   checked("ENC-001","Declared positive values and areas; verifies proportionality, not actual SVG geometry.");
    const ms=arr(m.areaMarks,"area marks");let ratio=null;
-   for(const p of ms){if(!obj(p)||!str(p.id)||!finite(p.value)||!finite(p.area)||p.value<0||p.area<0)fail("Invalid area mark");
-    if(p.value===0){if(p.area!==0)add("ENC-001",p.id+" zero magnitude has positive declared area",null,"error","declaration");}
-    else if(p.area===0){add("ENC-001",p.id+" positive magnitude has zero area",null,"error","declaration");}
-    else if(ratio===null)ratio=p.area/p.value;else if(!near(p.area/p.value,ratio))add("ENC-001",p.id+" area/value ratio differs from reference",null,"error","declaration");
+   if(ms.length){
+    checked("ENC-001","Declared positive values and areas; verifies proportionality, not actual SVG geometry.");
+    const seen=new Set();
+    for(const p of ms){if(!obj(p)||!str(p.id)||seen.has(p.id)||!finite(p.value)||!finite(p.area)||p.value<0||p.area<0)fail("Invalid area mark");seen.add(p.id);
+     if(p.value===0){if(p.area!==0)add("ENC-001",p.id+" zero magnitude has positive declared area",null,"error","declaration");}
+     else if(p.area===0){add("ENC-001",p.id+" positive magnitude has zero area",null,"error","declaration");}
+     else{const rVal=p.area/p.value;if(!finite(rVal))fail("Non-finite area/value ratio");if(ratio===null)ratio=rVal;else if(!near(rVal,ratio))add("ENC-001",p.id+" area/value ratio differs from reference",null,"error","declaration");}
+    }
    }
   }
   if(m.observations!==undefined){
@@ -184,14 +197,17 @@ export function diagnose(i,m=null,options={}){
    if(o.planned!==source.size||o.observedNumeric!==n)add("EVD-001","Declared planned/observed-numeric denominators disagree with source ledger",null,"error","declaration");
   }
   if(m.expectedBars!==undefined){
-   checked("EVD-003","Explicit bar artist ID → expected signed extent, not independent source provenance.");
-   const seen=new Set();
-   for(const e of arr(m.expectedBars,"expected bars",5000)){
-    if(!obj(e)||!str(e.id)||seen.has(e.id)||!finite(e.extent))fail("Invalid expected bar");
-    seen.add(e.id);
-    const b=bars.get(e.id);
-    if(!b){add("EVD-003","Expected bar "+e.id+" not in inventory",null,"error","inventory+declaration");continue;}
-    if(!near(e.extent,b.extent))add("EVD-003",e.id+" expected "+e.extent+"; inspected "+b.extent,b.box,"error","inventory+declaration");
+   const expected=arr(m.expectedBars,"expected bars",5000);
+   if(expected.length){
+    checked("EVD-003","Explicit bar artist ID → expected signed extent, not independent source provenance.");
+    const seen=new Set();
+    for(const e of expected){
+     if(!obj(e)||!str(e.id)||seen.has(e.id)||!finite(e.extent))fail("Invalid expected bar");
+     seen.add(e.id);
+     const b=bars.get(e.id);
+     if(!b){add("EVD-003","Expected bar "+e.id+" not in inventory",null,"error","inventory+declaration");continue;}
+     if(!near(e.extent,b.extent))add("EVD-003",e.id+" expected "+e.extent+"; inspected "+b.extent,b.box,"error","inventory+declaration");
+    }
    }
   }
   checked("EVD-002","Presence of declarations only, not truth.");
@@ -229,7 +245,7 @@ async function bounded(path){if((await stat(path)).size>8*1024*1024)fail("Input 
 async function main(){
  const [path,...rest]=process.argv.slice(2);
  if(!path||path==="--help"){console.log("node tools/figure-doctor.mjs INVENTORY.json [--manifest JSON] [--width-mm N] [--min-text-pt N] [--report NEW.json] [--overlay NEW.svg] [--cvd-swatches NEW.svg]");return;}
- const flags={};for(let j=0;j<rest.length;j+=2){const k=rest[j];if(!["--manifest","--width-mm","--min-text-pt","--report","--overlay","--cvd-swatches"].includes(k)||Object.hasOwn(flags,k)||!rest[j+1])fail("Invalid option "+k);flags[k]=rest[j+1];}
+ const flags={};for(let j=0;j<rest.length;j+=2){const k=rest[j],v=rest[j+1];if(!["--manifest","--width-mm","--min-text-pt","--report","--overlay","--cvd-swatches"].includes(k)||Object.hasOwn(flags,k)||!v||v.startsWith("--"))fail("Invalid option "+k);flags[k]=v;}
  const bytes=await bounded(path),m=flags["--manifest"]?JSON.parse(await bounded(flags["--manifest"])):null;
  const r=diagnose(JSON.parse(bytes),m,{inventorySHA256:sha(bytes),widthMM:flags["--width-mm"]===undefined?undefined:Number(flags["--width-mm"]),minTextPt:flags["--min-text-pt"]===undefined?7:Number(flags["--min-text-pt"])});
  if(flags["--cvd-swatches"]&&!r.cvd?.groups.length)fail("CVD swatches require declared categorical groups");

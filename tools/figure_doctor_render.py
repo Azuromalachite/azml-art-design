@@ -21,8 +21,8 @@ def prepare(raw, width_mm, dpi):
     if len(raw) > MAX_BYTES or not math.isfinite(width_mm) or not 10 <= width_mm <= 500 or not isinstance(dpi, int) or not 72 <= dpi <= 600:
         raise ValueError("Input or publication size exceeds pilot limits")
     s = raw.decode("utf-8-sig")
-    if re.search(r"<!\s*(DOCTYPE|ENTITY)\b|<\?(?!xml\s)", s, re.I):
-        raise ValueError("DTD/entity or processing instruction refused")
+    if re.search(r"<!\s*(DOCTYPE|ENTITY)\b|<!\[CDATA\[|<\?(?!xml\s)", s, re.I):
+        raise ValueError("DTD/entity, CDATA or processing instruction refused")
     root = ET.fromstring(s)
     if root.tag != NS+"svg" or "viewBox" not in root.attrib:
         raise ValueError("Explicit SVG viewBox required")
@@ -42,18 +42,21 @@ def prepare(raw, width_mm, dpi):
     elif "width" in root.attrib or "height" in root.attrib:
         raise ValueError("Both source dimensions or neither required")
     n=0
-    for e in root.iter():
+    stack=[(root,0)]
+    while stack:
+        e,depth=stack.pop()
         n+=1
-        if n>20000 or not e.tag.startswith(NS) or e.tag[len(NS):] not in TAGS or (e is not root and e.tag==NS+"svg"):
-            raise ValueError("Unsupported SVG element or element budget")
+        if n>20000 or depth>64 or not e.tag.startswith(NS) or e.tag[len(NS):] not in TAGS or (e is not root and e.tag==NS+"svg"):
+            raise ValueError("Unsupported SVG element or element/depth budget")
+        stack.extend((child,depth+1) for child in reversed(list(e)))
         for k,a in e.attrib.items():
             if k.startswith("{") or k.lower().startswith("on") or k.lower() in ("href","src","base") or re.search(r"url\s*\(|@|\\|javascript:|data:",a,re.I):
                 raise ValueError("External or active attribute refused")
-        if e.tag==NS+"style" and re.search(r"url\s*\(|@|\\|animation|transition|expression\s*\(",e.text or "",re.I):
+        if e.tag==NS+"style" and (re.search(r"url\s*\(|@|\\|animation|transition|expression\s*\(|</style",e.text or "",re.I)):
             raise ValueError("Unsupported stylesheet feature")
         if e.tag in {NS+x for x in ("style","title","desc","metadata")} and len(e):
             raise ValueError("Nested metadata/stylesheet refused")
-        if "style" in e.attrib and re.search(r"animation|transition|expression\s*\(",e.attrib["style"],re.I):
+        if "style" in e.attrib and re.search(r"animation|transition|expression\s*\(|/\*",e.attrib["style"],re.I):
             raise ValueError("Dynamic inline style refused")
     w=round(width_mm*dpi/25.4)
     h=round(w*v[3]/v[2])
@@ -61,12 +64,8 @@ def prepare(raw, width_mm, dpi):
         raise ValueError("Preview exceeds pixel budget")
     root.set("width",str(w))
     root.set("height",str(h))
-    root.set("style",root.get("style","")+";width:"+str(w)+"px!important;height:"+str(h)+"px!important;display:block!important;margin:0!important;")
     ET.register_namespace("",NS[1:-1])
     svg=ET.tostring(root,encoding="unicode")
-    # XML serialization can escape HTML raw-text CSS; restrict CSS to static simple text.
-    if "</style" in (s.lower().replace("</style>","")):
-        raise ValueError("Ambiguous stylesheet")
     return svg,w,h
 
 
@@ -136,7 +135,7 @@ def inspect_rendered(raw, width_mm, dpi=300, executable=None, trusted_no_sandbox
             context.route("**/*",lambda route: route.abort())
             page=context.new_page()
             page.set_default_timeout(15000)
-            page.set_content('<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>html,body{margin:0;padding:0;background:white;overflow:hidden}</style><body>'+svg+'</body>',wait_until="load")
+            page.set_content(f'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>html,body{{margin:0;padding:0;background:white;overflow:hidden}}body>svg{{width:{w}px!important;height:{h}px!important;display:block!important;margin:0!important}}</style><body>'+svg+'</body>',wait_until="load")
             page.evaluate("document.fonts.ready.then(()=>true)")
             data=page.evaluate(MEASURE)
             if len(data["texts"])>1500 or len(data["marks"])>5000:
@@ -171,8 +170,9 @@ def main():
     if a.svg.stat().st_size>MAX_BYTES or a.inventory.resolve()==a.preview.resolve() or a.inventory.exists() or a.preview.exists():
         p.error("Oversize input or existing/duplicate output path")
     i,png=inspect_rendered(a.svg.read_bytes(),a.width_mm,a.dpi,a.chromium,a.trusted_no_sandbox)
-    with a.inventory.open("x",encoding="utf-8") as f:
+    with a.inventory.open("x",encoding="utf-8",newline="\n") as f:
         json.dump(i,f,ensure_ascii=False,allow_nan=False,indent=2)
+        f.write("\n")
     with a.preview.open("xb") as f:
         f.write(png)
 
