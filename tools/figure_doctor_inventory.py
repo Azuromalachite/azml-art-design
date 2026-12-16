@@ -129,7 +129,7 @@ def inspect_svg(raw):
                     raise ValueError("Unsupported anchor")
                 x -= {"start":0,"middle":width/2,"end":width}[anchor]
                 out["texts"].append({"id":f"text-{visited}","box":bbox(x-ox,y-oy-.8*size,width,size),
-                                     "size":size,"precision":"estimated"})
+                                     "size":size,"precision":"estimated","label":t[:200]})
             else:
                 if a.get("fill")=="none" and a.get("stroke","none")=="none":
                     return
@@ -193,7 +193,7 @@ def inspect_figure(fig):
                 size=float(t.get_fontsize())*fig.dpi/72
                 if not math.isfinite(size) or size<=0:
                     raise ValueError("Invalid text size")
-                out["texts"].append({"id":f"text-{len(out['texts'])+1}","box":b,"size":size,"precision":"rendered"})
+                out["texts"].append({"id":f"text-{len(out['texts'])+1}","box":b,"size":size,"precision":"rendered","label":str(t.get_text())[:200]})
             except (ValueError,TypeError,OverflowError):
                 out["limitations"].append("A text artist had unsupported extent/size.")
 
@@ -209,7 +209,13 @@ def inspect_figure(fig):
             aid=f"axis-{index+1}"
             a={"id":aid,"xlim":list(map(float,ax.get_xlim())),"ylim":list(map(float,ax.get_ylim())),
                "xscale":ax.get_xscale(),"yscale":ax.get_yscale(),"box":top(ax.get_window_extent(renderer))}
-            grids=[g for g in [*ax.get_xgridlines(),*ax.get_ygridlines()] if g.get_visible() and g.get_alpha()!=0] if ax.axison else []
+            def visible_ticks(axis, minor=False):
+                lo,hi=sorted(map(float,axis.get_view_interval()))
+                ticks=axis.get_minor_ticks() if minor else axis.get_major_ticks()
+                return [t for t in ticks if lo-1e-10<=t.get_loc()<=hi+1e-10]
+
+            grids=[t.gridline for axis in (ax.xaxis,ax.yaxis) if axis.get_visible()
+                   for t in visible_ticks(axis) if t.gridline.get_visible() and t.gridline.get_alpha()!=0] if ax.axison else []
             alphas=[float(to_rgba(g.get_color(),g.get_alpha())[3]) for g in grids]
             a["grid"]={"visible":len(grids),"maxAlpha":max(alphas,default=0)}
             out["axes"].append(a)
@@ -218,8 +224,11 @@ def inspect_figure(fig):
             if ax.axison:
                 for axis in (ax.xaxis,ax.yaxis):
                     if axis.get_visible():
-                        for t in [axis.label,axis.get_offset_text(),*axis.get_ticklabels(which="both")]:
+                        for t in [axis.label,axis.get_offset_text()]:
                             add_text(t)
+                        for tick in visible_ticks(axis)+visible_ticks(axis,minor=True):
+                            add_text(tick.label1)
+                            add_text(tick.label2)
             legend=ax.get_legend()
             if legend is not None and legend.get_visible():
                 for t in [legend.get_title(),*legend.get_texts()]:
