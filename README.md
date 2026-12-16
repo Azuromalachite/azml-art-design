@@ -21,7 +21,7 @@ A personal archive of the art, design, references, books, palettes, and typograp
 
 ## Production tools
 
-- [Optional CLI and release review](tools/) — medium context, local preview server, editable SVG plate export for all 8 studies, and technical checks. Creative judgment remains human.
+- [Optional CLI, Figure Doctor, and scientific pilots](tools/) — medium context, local preview server, editable SVG plate export for all 8 studies, Figure Doctor diagnostics, and `scivis.py` descriptive claim reconciliation. Creative judgment remains human.
 
 ## Studio Studies
 
@@ -32,11 +32,13 @@ A personal archive of the art, design, references, books, palettes, and typograp
 - [Chromatic worlds](studies/palette-explorer.html) — editorial, scientific and artistic color families
 - [Light as material](studies/light-as-material.html) — optical spectra and physically motivated color
 - [Living collections](studies/living-collections.html) — live interface study
+- [Scientific figure studio](studies/pov-figure-studio.html) — zero vs unavailable and distribution vs mean-only contrasts
+- [Scientific figure laboratory](studies/pov-lab.html) — chart selection, observation states, relative luminance, and multipanel composition
+- [The grammar of seeing](studies/pov-foundations.html) — historical Points of View visual foundations and label planning
 
 ## Collections
- 
-- [Tool Atlas](studies/tool-atlas.html) — searchable external resources; [text directory](collections/tool-atlas.md) and [reuse evaluation](collections/tool-reuse.md).
 
+- [Tool Atlas](studies/tool-atlas.html) — searchable external resources; [text directory](collections/tool-atlas.md) and [reuse evaluation](collections/tool-reuse.md).
 - [Artists & studios](collections/artists-and-studios.md) — visual influences, what draws me to each, and what I leave behind
 - [Works & finds](collections/works.md) — specific posters, artworks, objects, and pieces worth keeping close
 - [Scientific visualization readings](collections/scientific-visualization.md) — Nature Points of View and related guides
@@ -47,8 +49,9 @@ A personal archive of the art, design, references, books, palettes, and typograp
 
 - [How I work](style/how-i-work.md) — creative instincts, areas of interest, and process
 - [Visual grammar](style/visual-grammar.md) — grid, space, hierarchy, density, and variation
-- [Color & palettes](style/color.md) — color as phenomenon, mood, and favorite starting swatches
+- [Color & palettes](style/color.md) — editorial base, plus [artistic](style/artistic-color.md), [optical](style/optical-color.md), and [scientific](style/scientific-color.md) color guides
 - [Typography](style/typography.md) — preferred type families, roles, and Thai/Latin pairing
+- [Scientific visualization handbook](style/scientific-handbook.md) — paired with [visual foundations](style/visual-foundations.md) and [figure review](style/figure-review.md)
 
 ---
 

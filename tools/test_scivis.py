@@ -1,6 +1,11 @@
 import copy
 import json
+from pathlib import Path
+import sys
 import unittest
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scivis import audit, compute, metamorphic, sha
 
 

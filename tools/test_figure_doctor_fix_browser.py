@@ -4,9 +4,12 @@ Run with AZML_CHROMIUM set. Default OS sandbox remains enabled.
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figure_doctor_render import inspect_rendered
 from figure_doctor_fix import dump, propose, verify
 from test_figure_doctor_fix import SVG, EVIDENCE, policy

@@ -14,6 +14,6 @@ For shared research figures, consult the opt-in [federation pilot](kit/federatio
 ## Editing This Repo
 
 - **Stay lightweight and practical.** Keep `collections/` and `style/` as clean Markdown, keep `kit/` limited to stable reusable assets (tokens, live specimen, clean starters), and put experimental visual sketches in `studies/` — only promote a study into `kit/` after real usage, and don't add empty placeholder stubs or heavy frameworks.
-- **Keep tokens and tools in sync.** If you change a color, font stack, or spacing value, update `kit/tokens.json`, `kit/tokens.css`, and the notes in `style/` together. When touching `tools/` or shared study geometry, run `node --test tools/core.test.mjs`.
+- **Keep tokens and tools in sync.** If you change a color, font stack, or spacing value, update `kit/tokens.json`, `kit/tokens.css`, and the notes in `style/` together. When touching `tools/` or shared study geometry, run `node tools/run-tests.mjs` and `python -m unittest discover -s tools -p "test_*.py" -v`.
 - **Public repo hygiene.** Link out to external artworks, archives, and Google Fonts rather than committing copyrighted images, font binaries, or private personal notes.
 - **Multi-session Git hygiene.** Stage explicit file paths (never `git add -A` or `git add .`) and check `git diff --cached --stat` before committing; batch commits per logical change rather than one commit per file; check open PRs and retarget any stacked child PRs onto `main` before merging and deleting a parent branch.

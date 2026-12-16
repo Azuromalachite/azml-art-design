@@ -1,13 +1,14 @@
 // Validated settings and deterministic SVG serialization of shared study geometry.
+import {escapeXML as xml} from './lib/common.mjs';
+import {HEX} from './lib/color.mjs';
 const studies=['phyllotaxis','permutation','intervals','branching','fields','color-context','chromatic-worlds'];
 const palettes=['systematic','spectral','mineral','nocturnal','original'];
-const xml=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function settings(study,raw={}){
  if(!studies.includes(study))throw Error('Unknown export study');
  const used=new Set();
  const choice=(k,d,allowed)=>{used.add(k);const v=raw[k]??d;if(!allowed.includes(v))throw Error('Invalid '+k);return v};
  const num=(k,d,min,max,step=0)=>{used.add(k);const v=raw[k]??d;if(!['string','number'].includes(typeof v)||!String(v).trim())throw Error('Invalid '+k);const n=Number(v);if(!Number.isFinite(n)||n<min||n>max||(step&&Math.abs((n-min)/step-Math.round((n-min)/step))>1e-7))throw Error('Invalid '+k);return n};
- const hex=(k,d)=>{used.add(k);const v=raw[k]??d;if(typeof v!=='string'||!/^#[0-9a-fA-F]{6}$/.test(v))throw Error('Invalid '+k);return v.toUpperCase()};
+ const hex=(k,d)=>{used.add(k);const v=raw[k]??d;if(typeof v!=='string'||!HEX.test(v))throw Error('Invalid '+k);return v.toUpperCase()};
  const s={'width-mm':num('width-mm',study==='chromatic-worlds'?185:160,10,1000)};
  const artistic=['phyllotaxis','permutation','fields'].includes(study);
  if(artistic||study==='chromatic-worlds'){

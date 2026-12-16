@@ -1,8 +1,6 @@
 // Pure helpers for the AZML production tools. No project code is executed.
-const nonempty = x => typeof x === 'string' && x.trim().length > 0;
-const hex64 = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
+import {nonempty, isSha256 as hex64, escapeXML} from './lib/common.mjs';
 const safePath = x => nonempty(x) && !x.includes('\\') && !x.includes(':') && !x.includes('\0') && x.split('/').every(p=>p && p!=='.' && p!=='..' && !p.startsWith('.'));
-const escapeXML = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const kebab = s => s.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());
 function tokenIssues(json,css){
  const expected={}; for(const g of Object.values(json.color))for(const [k,v] of Object.entries(g))expected[kebab(k)]=v;

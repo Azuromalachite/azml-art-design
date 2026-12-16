@@ -7,15 +7,18 @@ plotting process. The CLI never loads or executes plot scripts or pickle files.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 
-MAX_BYTES = 4 * 1024 * 1024
-NS = "{http://www.w3.org/2000/svg}"
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from azml_py.io_safe import read_bounded_bytes, sha256_bytes, write_json_lf
+from azml_py.svg_safe import MAX_SVG_BYTES as MAX_BYTES, SVG_NS as NS
+
 NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:px)?\Z")
 
 
@@ -65,7 +68,7 @@ def inspect_svg(raw):
         ox = oy = 0
         w, h = number(root.attrib.get("width")), number(root.attrib.get("height"))
     out = base("svg-estimate", w, h)
-    out["sourceSHA256"] = hashlib.sha256(raw).hexdigest()
+    out["sourceSHA256"] = sha256_bytes(raw)
     out["limitations"] = [
         "No SVG rendering; simple ASCII text widths and baseline are approximate, not font metrics.",
         "No CSS cascade, transformations, clipping, paths, strokes, filters, font substitution or scientific artist recovery.",
@@ -262,14 +265,15 @@ def main():
     p.add_argument("svg",type=Path)
     p.add_argument("--out",type=Path,help="Optional new output JSON path (written UTF-8 LF)")
     args=p.parse_args()
-    if args.svg.stat().st_size>MAX_BYTES:
-        p.error("SVG exceeds size budget")
-    payload=json.dumps(inspect_svg(args.svg.read_bytes()),allow_nan=False,indent=2)+"\n"
+    try:
+        raw=read_bounded_bytes(args.svg,MAX_BYTES)
+    except ValueError as exc:
+        p.error(str(exc))
+    inv=inspect_svg(raw)
     if args.out:
-        with args.out.open("x",encoding="utf-8",newline="\n") as f:
-            f.write(payload)
+        write_json_lf(args.out,inv)
     else:
-        print(payload,end="")
+        print(json.dumps(inv,allow_nan=False,indent=2))
 
 
 if __name__=="__main__":

@@ -24,11 +24,25 @@ The separate read-only adapter emits CSS project variables or Matplotlib rcParam
 
 ## Figure Doctor (experimental)
 
-The [Figure Doctor](figure-doctor.md) is an optional read-only diagnostic tool for scientific figures. Use the bounded Python SVG inventory adapter or inspect a trusted in-memory Matplotlib Figure; the separate Node CLI emits source-traceable findings, coverage, manual remedies and an editable diagnostic coordinate map. No automatic corrections, arbitrary SVG rendering, accessibility certification or new hosted CI. See its local benchmark and tests before consumer adoption.
+The [Figure Doctor](figure-doctor.md) is an optional read-only diagnostic toolkit for scientific figures (25 rules across geometry, typography, color, semantics, and CVD):
+- [Core diagnostics](figure-doctor.md) — bounded Python SVG/Matplotlib inventory (`figure_doctor_inventory.py`) + Node CLI (`figure-doctor.mjs`)
+- [Controlled browser rendering](figure-doctor-render.md) — optional Playwright/Chromium publication-size renderer (`figure_doctor_render.py`)
+- [Scientific semantics & CVD](figure-doctor-semantics-cvd.md) — declaration-level semantic checks, Machado 2009 endpoint screening, and raster preview (`figure_doctor_cvd_preview.py`)
+- [Review-only correction proposals](figure-doctor-fix.md) — reversible neutral-text font-size/contrast candidate workflow (`figure_doctor_fix.py`)
 
-## Optional external-tool evaluation
+## Descriptive scientific claim pilot & external-tool evaluation
 
-See the [Tool Atlas and reuse governance](../collections/tool-reuse.md). Run `python tools/tool-reuse-probes.py` for the synthetic Matplotlib baseline; candidate probes require separately reviewed optional environments. No package installation, hosted CI or automatic adoption.
+- [SCIVIS claim reconciliation](scivis.md) — dependency-free descriptive claim audit and metamorphic checks (`tools/scivis.py`, `tools/test_scivis.py`)
+- [Tool Atlas & reuse governance](../collections/tool-reuse.md) — [execution receipt](../collections/tool-reuse-execution.md), synthetic Matplotlib baseline probe (`python tools/tool-reuse-probes.py`), and optional visual regression example (`tools/test_tool_reuse_visual.py`). No package installation, hosted CI or automatic adoption.
+
+## Shared primitives & running all tests locally
+
+Shared zero-dependency helpers live in `tools/lib/` (Node ESM: `color.mjs`, `common.mjs`) and `tools/azml_py/` (Python stdlib: `io_safe.py`, `svg_safe.py`, `color.py`) so all top-level CLI scripts stay thin and consistent.
+
+```bash
+node tools/run-tests.mjs
+python -m unittest discover -s tools -p "test_*.py" -v
+```
 
 ## A small project manifest
 

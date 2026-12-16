@@ -5,6 +5,9 @@ import unittest
 from pathlib import Path
 import subprocess
 import sys
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figure_doctor_fix import dump, sha, propose, verify, review, tree
 
 SVG=b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160"><rect x="20" y="70" width="60" height="50" fill="#D97724"/><text x="10" y="20" font-size="7" fill="#202E32">Response (%)</text><text x="50" y="95" font-size="12" fill="#FFFFFF">10</text><text x="150" y="25" font-size="12" fill="#202E32">Control</text></svg>'

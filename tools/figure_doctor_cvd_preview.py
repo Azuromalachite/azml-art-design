@@ -4,15 +4,16 @@ The model coefficients are taken from the diagnostic report, whose digest is
 recorded. A report is not a signed certificate of its own provenance.
 """
 import argparse
-import hashlib
-import json
 from pathlib import Path
+import sys
 import numpy as np
 from PIL import Image
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from azml_py.io_safe import load_json_strict, read_bounded_bytes, sha256_bytes as digest, write_json_lf
+
 MODES=("protanopia","deuteranopia","tritanopia","grayscale")
-def digest(b):
-    return hashlib.sha256(b).hexdigest()
 
 def convert(a,mode,matrices):
     a=np.asarray(a,dtype=np.float64)/255
@@ -34,11 +35,12 @@ def main():
     p.add_argument("report",type=Path)
     p.add_argument("out",type=Path)
     a=p.parse_args()
-    if a.preview.stat().st_size>64*1024*1024 or a.report.stat().st_size>32*1024*1024:
-        p.error("Input byte budget exceeded")
-    raw=a.preview.read_bytes()
-    rb=a.report.read_bytes()
-    r=json.loads(rb)
+    try:
+        raw=read_bounded_bytes(a.preview,64*1024*1024)
+        rb=read_bounded_bytes(a.report,32*1024*1024)
+        r=load_json_strict(rb)
+    except ValueError as exc:
+        p.error(str(exc))
     render=r.get("render") if isinstance(r,dict) and isinstance(r.get("render"),dict) else {}
     if not isinstance(r,dict) or r.get("kind")!="svg-rendered" or render.get("previewSHA256")!=digest(raw):
         p.error("Preview digest does not match rendered diagnostic report")
@@ -67,8 +69,7 @@ def main():
         outputs.append({"mode":mode,"sha256":digest(out.read_bytes()),"clippedPixels":clipped})
     receipt={"sourcePreviewSHA256":digest(raw),"reportSHA256":digest(rb),"model":model,"dimensions":[w,h],"outputs":outputs,
              "nonClaim":"sRGB-assumed model simulations; not actual CVD perception or accessibility certification"}
-    with (a.out/"receipt.json").open("x",encoding="utf-8",newline="\n") as f:
-        f.write(json.dumps(receipt,indent=2)+"\n")
+    write_json_lf(a.out/"receipt.json",receipt)
 
 if __name__=="__main__":
     main()

@@ -1,25 +1,15 @@
 #!/usr/bin/env node
 // Local, read-only adapter for the versioned pilot. No consumer code execution.
 import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
+import {HEX as hex,luminance,contrast} from './lib/color.mjs';
+import {isObj as object,nonempty,SHA256_RE as digest,sha256 as sha} from './lib/common.mjs';
+
+export {luminance,contrast};
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const hex=/^#[0-9A-F]{6}$/i, digest=/^[a-f0-9]{64}$/;
-const nonempty=x=>typeof x==='string'&&x.trim().length>0;
-const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-const sha=x=>createHash('sha256').update(x).digest('hex');
 const fail=x=>{throw Error(x)};
-
-export function luminance(color){
- if(typeof color!=='string'||!hex.test(color))fail('Expected six-digit hex color');
- const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
- return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
-}
-export function contrast(a,b){
- const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
-}
 export function validateContract(c,t){
  if(!object(c)||c.schemaVersion!==1||!/^\d+\.\d+\.\d+$/.test(c.version)||c.status!=='pilot')fail('Unsupported federation contract');
  const f=c.figure;

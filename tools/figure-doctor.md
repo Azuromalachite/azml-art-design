@@ -19,8 +19,8 @@ See [review-only correction proposals](figure-doctor-fix.md) for selected neutra
 For a simple static SVG (no browser, no execution of the SVG):
 
 ```bash
-python tools/figure_doctor_inventory.py figure.svg > inventory.json
-node tools/figure-doctor.mjs inventory.json --width-mm 90 --report diagnosis.json --overlay issues.svg
+python tools/figure_doctor_inventory.py figure.svg --out inventory.json
+node tools/figure-doctor.mjs inventory.json --width-mm 90 --report diagnosis.json --overlay issues.svg [--cvd-swatches swatches.svg]
 ```
 
 Use new output paths; report and overlay writes refuse existing paths. The inventory contains local text snippets, coordinates and other potentially unpublished information. Keep it local unless disclosure is approved. The overlay is a transparent, numbered coordinate map, not a copy of the source figure. Align its viewBox with the original in a trusted editor. Unlocated findings remain in JSON; overlapping annotations may require separate inspection. Do not open unknown SVG in an active renderer merely for diagnosis. The source file is never modified.
@@ -95,6 +95,14 @@ Source IDs H01–H10 and S01–S10 refer to the [historical register](../collect
 | IMG-001 (S07) | Declared image panel lacks physical scale or processing disclosure | Advisory |
 | SAL-001 (H04/S02) | Reader task, salience and relevance | Human review only |
 | LAY-001 (H06/H07) | Reading order, whitespace, alignment and layout | Human review only |
+| SEM-001 (S01/S03/S04) | Declared uncertainty interval kind, level, construction, independent unit, or omission reason | Warning in declarations |
+| SEM-002 (S04) | Declared group counts, numerator, denominator, and proportion arithmetic | Error in declarations |
+| SEM-003 (S01/S03/S06/H10) | Declared mark-to-legend key mapping, evidence kind, and unavailable states | Warning in declarations |
+| SEM-004 (S03/S04/S07) | Declared claim source, evidence kind isolation, and comparison reference | Warning in declarations |
+| SEM-005 (S04) | Declared equivalence bounds, interval, and decision method | Warning in declarations |
+| CVD-001 (S06; Machado2009) | Full-severity Machado endpoint & grayscale D65 CIELAB screening distance | Warning in declarations |
+| CVD-002 (S06) | Pair-specific non-color cue declarations for close color pairs | Advisory in declarations |
+| CVD-003 (S06; Machado2009) | Simulated foreground/background WCAG contrast under CVD conditions | Advisory in declarations |
 
 Every finding has rule ID, numbered message, level, evidence basis, source, remedy and optional location. Coverage explicitly separates evaluated-with-limits, not-evaluated and human-review. There is no automatic clean bill of health. Report exit status: 0 no error-level findings (warnings/advisories may remain), 1 error-level findings, 2 invalid input/IO failure. Inspect JSON in all cases. Input budgets: SVG 4 MiB, JSON 8 MiB, 1,500 text/axis records, 5,000 marks/bars, 1,000 findings; inspect smaller panels when budget exceeded. Pairwise geometry is quadratic in bounded text count. Output overlay excludes the original SVG, external assets or active content.
 

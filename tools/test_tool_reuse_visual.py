@@ -1,5 +1,10 @@
 """Opt-in pytest-mpl example; no approved baseline distributed."""
-import pytest
+import unittest
+
+try:
+    import pytest
+except ImportError as exc:
+    raise unittest.SkipTest("optional pytest + pytest-mpl required") from exc
 pytest.importorskip("pytest_mpl")
 import matplotlib.pyplot as plt
 
