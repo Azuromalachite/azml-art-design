@@ -30,14 +30,19 @@ def dump(o):
 def tree(raw):
     need(len(raw)<=4*1024*1024,"SVG budget exceeded")
     s=raw.decode("utf-8-sig")
-    need(not re.search(r"<!\s*(DOCTYPE|ENTITY)\b|<\?(?!xml\s)",s,re.I),"Active XML refused")
+    need(not re.search(r"<!\s*(DOCTYPE|ENTITY)\b|<!--|<\?(?!xml\s)",s,re.I),"Active XML or comments refused")
     root=ET.fromstring(s)
     need(root.tag==NS+"svg" and "viewBox" in root.attrib,"Explicit SVG viewBox required")
     nodes=[]
-    for e in root.iter():
+    stack=[(root,0)]
+    total=0
+    while stack:
+        e,depth=stack.pop()
+        total+=1
+        need(total<=20000 and depth<=64,"Element/depth budget exceeded")
+        stack.extend((child,depth+1) for child in reversed(list(e)))
         need(e.tag.startswith(NS) and e.tag[len(NS):] in TAGS and (e is root or e.tag!=NS+"svg"),"Unsupported SVG element")
         need(not any(k.startswith("{") or k.lower().startswith("on") or k in ("style","class","href","src","filter","mask","clip-path") or re.search(r"url\s*\(|javascript:|data:|\\",v,re.I) for k,v in e.attrib.items()),"CSS, active or complex SVG refused")
-        need(len(nodes)<=20000,"Element budget exceeded")
         if e.tag in {NS+x for x in ("text","rect","circle","ellipse")}:
             nodes.append(e)
     return root,nodes
@@ -66,6 +71,8 @@ def bound_inventory(raw,inventory_bytes,report_bytes):
     w=i["render"]["actualWidthMM"];dpi=i["render"]["dpi"]
     need(math.isfinite(w) and w>0 and math.isfinite(dpi) and dpi>0 and abs(w-i["canvas"]["width"]*25.4/dpi)<1e-6,"Invalid physical width")
     need(abs(r["finalWidthMM"]-w)<1e-6,"Report must use actual rendered width")
+    # Do not mistake changed declaration contents for verified evidence. Fix uses geometry-only reports.
+    need(r.get("semantics") is None and r.get("cvd") is None and all(r["coverage"].get(k,{}).get("status")=="not-evaluated" for k in ("EVD-001","EVD-002","EVD-003","ENC-001","ENC-003","COL-001","COL-002","COL-003","NAV-001","IMG-001")),"Use geometry-only reports; review scientific manifests separately")
     return i,r
 
 def propose(raw,inventory_bytes,report_bytes,policy_bytes,evidence):
@@ -120,7 +127,7 @@ def propose(raw,inventory_bytes,report_bytes,policy_bytes,evidence):
     candidate=ET.tostring(root,encoding="utf-8")
     rr,nn=tree(candidate)
     need(protected(rr,nn,changes)==before,"Serialization changed protected SVG content")
-    plan={"version":1,"status":"proposal-not-approved","sourceSHA256":sha(raw),"candidateSHA256":sha(candidate),"inventorySHA256":sha(inventory_bytes),"reportSHA256":sha(report_bytes),"policySHA256":sha(policy_bytes),"evidenceSHA256":sha(evidence),"protectedSHA256":before,"changes":changes,"refused":refused,"manualFindings":[f["number"] for f in r["findings"] if f["rule"] not in ("TYP-001",)],"nonClaim":"Only authorized SVG attributes changed. Scientific semantics, declared background and visual readability require human review."}
+    plan={"version":1,"status":"proposal-not-approved","sourceSHA256":sha(raw),"candidateSHA256":sha(candidate),"inventorySHA256":sha(inventory_bytes),"reportSHA256":sha(report_bytes),"policySHA256":sha(policy_bytes),"evidenceSHA256":sha(evidence),"protectedSHA256":before,"changes":changes,"refused":refused,"manualFindings":[f["number"] for f in r["findings"] if not (f["rule"]=="TYP-001" and any(c["action"]=="font-size" and f["message"].startswith(c["id"]+" ") for c in changes))],"nonClaim":"Only authorized SVG attributes changed. Scientific semantics, declared background and visual readability require human review."}
     return candidate,plan
 
 def verify(raw,candidate,plan_bytes,inventory_bytes,report_bytes,policy_bytes,evidence,after_bytes,after_report_bytes,before_png,after_png):
@@ -136,6 +143,8 @@ def verify(raw,candidate,plan_bytes,inventory_bytes,report_bytes,policy_bytes,ev
     need(a.get("marks")==b.get("marks"),"Rendered simple mark bounds changed")
     aa={t["id"]:t for t in a["texts"]};bb={t["id"]:t for t in b["texts"]}
     blockers=[]
+    if ar["coverage"]!=br["coverage"]:
+        blockers.append("Diagnostic coverage changed")
     for c in plan["changes"]:
         if c["action"]=="font-size":
             pt=bb[c["id"]]["size"]*72/b["render"]["dpi"]
@@ -147,6 +156,10 @@ def verify(raw,candidate,plan_bytes,inventory_bytes,report_bytes,policy_bytes,ev
         return {(f["rule"],f["message"]) for f in r["findings"] if f["rule"] in ("GEO-001","GEO-002")}
     for rule,msg in sorted(geo(br)-geo(ar)):
         blockers.append(rule+": "+msg)
+    targeted={c["id"] for c in plan["changes"]}
+    for key in aa.keys()-targeted:
+        if aa[key]["box"]!=bb[key]["box"] or aa[key]["size"]!=bb[key]["size"]:
+            blockers.append(key+": unselected text geometry changed")
     def counts(r):
         return {k:sum(f["rule"]==k for f in r["findings"]) for k in sorted({f["rule"] for f in r["findings"]})}
     return {"version":1,"status":"blocked" if blockers else "ready-for-human-review","blockers":blockers,"planSHA256":sha(plan_bytes),"candidateSHA256":sha(candidate),"sourceSHA256":sha(raw),"evidenceSHA256":sha(evidence),"beforePreviewSHA256":sha(before_png),"afterPreviewSHA256":sha(after_png),"beforeReportSHA256":sha(report_bytes),"afterReportSHA256":sha(after_report_bytes),"beforeCounts":counts(ar),"afterCounts":counts(br),"coverageChanged":ar["coverage"]!=br["coverage"],"nonClaim":"Protected XML and selected renderer checks only; contrast background is declared, not measured. Review every diagnostic, cue, caption and scientific receipt before adoption."}
