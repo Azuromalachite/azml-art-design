@@ -29,6 +29,8 @@ A personal archive of the art, design, references, books, palettes, and typograp
 - [Living collections](studies/living-collections.html) — live interface study
 
 ## Collections
+ 
+- [Tool Atlas](studies/tool-atlas.html) — searchable external resources; [text directory](collections/tool-atlas.md) and [reuse evaluation](collections/tool-reuse.md).
 
 - [Artists & studios](collections/artists-and-studios.md) — visual influences, what draws me to each, and what I leave behind
 - [Works & finds](collections/works.md) — specific posters, artworks, objects, and pieces worth keeping close
