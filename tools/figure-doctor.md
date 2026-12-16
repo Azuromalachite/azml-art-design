@@ -6,6 +6,10 @@ A local, read-only diagnostic companion to the [scientific handbook](../style/sc
 
 See [controlled SVG rendering](figure-doctor-render.md) for trusted static SVGs with computed CSS, Unicode, transforms, browser text bounds, platform font reports and a nominal publication-size PNG preview. The restricted non-rendering adapter below remains the default for simple static inspection; the optional renderer has its own input and isolation boundaries.
 
+## Optional semantics and color-vision pilot (DIAG-SEM01–04 + DIAG-CVD01–03)
+
+See [scientific semantics and color-vision diagnostics](figure-doctor-semantics-cvd.md) for optional inventory-bound interval, count, legend and claim checks, Machado endpoint simulations, categorical pairwise screening and local PNG preview generation. Absent declarations remain not-evaluated. No statistical or accessibility certification is claimed.
+
 ## Start with the evidence you have
 
 For a simple static SVG (no browser, no execution of the SVG):
