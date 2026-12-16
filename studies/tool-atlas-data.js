@@ -169,7 +169,7 @@ const AZMLToolAtlas = [
     "id": "colorspacious",
     "name": "Colorspacious",
     "domain": "Color",
-    "task": "Color spaces and Machado CVD",
+    "task": "Color spaces and Machado CVD simulation",
     "url": "https://colorspacious.readthedocs.io/en/latest/",
     "rights": "MIT (setup.py)",
     "evidence": "docs-reviewed",
