@@ -10,6 +10,8 @@ All three are self-contained, editable SVGs with live text. Open them in a brows
 
 ## Interactive studies
 
+- [Scientific figure laboratory](pov-lab.html) — chart selection, observation states, relative luminance, and multipanel composition; fixed synthetic inputs, exact tables and editable SVG downloads. See [study notes](pov-lab.md) and the [scientific handbook](../style/scientific-handbook.md). No new hosted CI.
+
 - [From rule to form](from-rule-to-form.html) — four stages (1, 12, 48, 144 marks) and an adjustable angular increment, plus independent artistic palette, phase, mechanism and ground controls; explore how local rules create global form. A geometric artwork inspired by phyllotaxis, not a biological simulation.
 - [A rule atlas](rule-atlas.html) — four distinct geometric rules: modular permutation (150 cells), phase-shifting intervals (144 segments), recursive branching (63 segments), and a two-source mathematical field (640 samples). Change one geometric parameter per rule; Permutation and Fields also expose independent chromatic controls.
 - [Color in context](color-context.html) — identical opaque marks on different grounds, compared with translucent marks and approximate digital composite values. Swap or match backgrounds to isolate context; no claim of calibrated perception or physical optical mixing.
