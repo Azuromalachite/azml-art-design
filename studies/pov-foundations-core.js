@@ -109,7 +109,7 @@ function axes(gridCount,opacity,weight){
  const x=v=>48+49*v,y=v=>222-19*v;
  for(let i=1;i<=gridCount;i++)b+=L(x(0),y(i*10/gridCount),x(10),y(i*10/gridCount),ink,.65,opacity);
  b+=L(x(0),y(0),x(10),y(0),ink,weight)+L(x(0),y(0),x(0),y(10),ink,weight);
- for(let i=0;i<=10;i+=2)b+=T(x(i),241,i,10,"middle")+T(39,y(i)+4,i,10,"end");
+ for(let i=0;i<=10;i+=2)b+=L(x(i),y(0),x(i),y(0)+5,ink,.6)+L(x(0)-5,y(i),x(0),y(i),ink,.6)+T(x(i),241,i,10,"middle")+T(39,y(i)+4,i,10,"end");
  b+=axisMarks()+T(293,261,"Predictor (a.u.)",12,"middle")+T(48,31,"Response (a.u.)",11);
  return S(b,600,275,"Fixed six pairs, "+gridCount+" horizontal gridlines, opacity "+opacity+", axis weight "+weight);
 }
@@ -119,7 +119,7 @@ function planLabels(points,width,height){
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error("Invalid bounds");
  const ids=new Set();
  for(const p of points){if(typeof p.id!=="string"||ids.has(p.id)||typeof p.label!=="string"||!p.label||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>width||p.y<0||p.y>height)throw Error("Invalid point");ids.add(p.id);}
- const marks=points.map(p=>({x:p.x-5,y:p.y-5,w:10,h:10})),placed=[],unresolved=[];
+ const marks=points.map(p=>({x:p.x-6,y:p.y-6,w:12,h:24})),placed=[],unresolved=[];
  for(const p of points){
  const w=Math.max(16,p.label.length*8+6),h=17;
  const candidates=[[8,-h-6],[-w-8,-h-6],[8,6],[-w-8,6],[-w/2,-h-8],[-w/2,8]];
@@ -134,11 +134,11 @@ function labels(mode){
  const w=560,h=190,offset=40;
  const plan=mode==="planned"?planLabels(labelPoints,w,h):{placed:labelPoints.map(p=>({...p,box:{x:p.x+8,y:p.y-23,w:p.label.length*8+6,h:17}})),unresolved:[]};
  let b=T(24,21,"Fixed point positions; "+mode+" labels",15);
- for(const p of labelPoints)b+=C(p.x+16,p.y+offset,4,blue)+T(p.x+16,p.y+offset+15,p.id,9,"middle",muted);
  for(const p of plan.placed){
  const tx=Math.max(p.box.x,Math.min(p.x,p.box.x+p.box.w)),ty=Math.max(p.box.y,Math.min(p.y,p.box.y+p.box.h));
  b+=L(p.x+16,p.y+offset,tx+16,ty+offset,line,.7)+T(p.box.x+19,p.box.y+offset+12,p.label,12);
  }
+ for(const p of labelPoints)b+=C(p.x+16,p.y+offset,4,blue)+T(p.x+16,p.y+offset+15,p.id,9,"middle",muted);
  b+=T(24,248,"Unresolved: "+(plan.unresolved.join(", ")||"none")+" · all exact labels remain in the table",11);
  return {svg:S(b,600,264,"Fixed point labels with "+mode+" placement"),plan,rows:labelPoints.map(p=>[p.id,p.label,p.x,p.y])};
 }
