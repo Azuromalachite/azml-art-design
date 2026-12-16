@@ -47,10 +47,10 @@ def snapshot(fig,ax,points,labels):
     def overlap(a,b):
         return max(0,min(a.x1,b.x1)-max(a.x0,b.x0))*max(0,min(a.y1,b.y1)-max(a.y0,b.y0))
     return {"labels":sorted(t.get_text() for t in texts),
-            "labelPairOverlaps":sum(overlap(a,b)>1 for j,a in enumerate(boxes) for b in boxes[j+1:]),
-            "labelsOutsideAxes":sum(not (b.x0>=ax.bbox.x0 and b.y0>=ax.bbox.y0 and b.x1<=ax.bbox.x1 and b.y1<=ax.bbox.y1) for b in boxes),
+            "labelPairOverlaps":int(sum(overlap(a,b)>1 for j,a in enumerate(boxes) for b in boxes[j+1:])),
+            "labelsOutsideAxes":int(sum(not (b.x0>=ax.bbox.x0 and b.y0>=ax.bbox.y0 and b.x1<=ax.bbox.x1 and b.y1<=ax.bbox.y1) for b in boxes)),
             "coordinates":points.get_offsets().tolist(),"limits":[list(ax.get_xlim()),list(ax.get_ylim())],
-            "widthMM":fig.get_figwidth()*25.4}
+            "widthMM":float(fig.get_figwidth()*25.4)}
 
 def geometry(engine):
     import matplotlib.pyplot as plt
