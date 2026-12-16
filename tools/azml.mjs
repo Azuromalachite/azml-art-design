@@ -1,27 +1,27 @@
 #!/usr/bin/env node
 import {readFile,writeFile,mkdir,realpath,stat} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {resolve,relative,sep,extname} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {safePath,tokenIssues,opticalSettings,opticalArtwork,manifestIssues,svgDimensions,reviewPayload} from './core.mjs';
+import {sha256 as sha,readBoundedFile} from './lib/common.mjs';
 
 import {studies as exportStudies, artwork as studyArtwork} from './export.mjs';
 
 const root=await realpath(fileURLToPath(new URL('../',import.meta.url)));
-const sha=x=>createHash('sha256').update(x).digest('hex');
-const studies={'phyllotaxis':'studies/from-rule-to-form.html','rule-atlas':'studies/rule-atlas.html','color-context':'studies/color-context.html','chromatic-worlds':'studies/palette-explorer.html','optical-color':'studies/light-as-material.html','living-collections':'studies/living-collections.html'};
+const studies={'phyllotaxis':'studies/from-rule-to-form.html','rule-atlas':'studies/rule-atlas.html','color-context':'studies/color-context.html','chromatic-worlds':'studies/palette-explorer.html','optical-color':'studies/light-as-material.html','living-collections':'studies/living-collections.html','pov-figure-studio':'studies/pov-figure-studio.html','pov-lab':'studies/pov-lab.html','pov-foundations':'studies/pov-foundations.html','tool-atlas':'studies/tool-atlas.html'};
 const read=p=>readFile(resolve(root,p),'utf8');
 const options=args=>{const result={};for(let i=0;i<args.length;i+=2){const k=args[i],v=args[i+1];if(!k.startsWith('--')||!v||v.startsWith('--')||Object.hasOwn(result,k.slice(2)))throw Error('Expected unique --option value pairs');result[k.slice(2)]=v}return result};
 function only(o,keys){for(const k of Object.keys(o))if(!keys.includes(k))throw Error('Unknown option: '+k)}
 async function confined(dir,p){if(!safePath(p))throw Error('Unsafe path: '+p);const f=await realpath(resolve(dir,p)),r=relative(dir,f);if(!r||r==='..'||r.startsWith('..'+sep)||resolve(dir,r)!==f)throw Error('Outside project: '+p);if(!(await stat(f)).isFile())throw Error('Not a file: '+p);return f}
 async function studyEngine(){
- const paths=['studies/chromatic.js','studies/geometry.js','tools/export.mjs','kit/tokens.css'];
+ const paths=['studies/chromatic.js','studies/geometry.js','tools/export.mjs','tools/lib/common.mjs','tools/lib/color.mjs','kit/tokens.css'];
  const sources=await Promise.all(paths.map(read));
- const sourceSHA256=sha(JSON.stringify(paths.map((p,i)=>[p,sources[i]])));
- const engine=runInNewContext(sources[0]+'\n'+sources[1]+'\n({color:AZMLColor,geometry:AZMLGeometry})',{}, {timeout:1000});
- const tokens=Object.fromEntries([...sources[3].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));
+ const byPath=Object.fromEntries(paths.map((p,i)=>[p,sources[i]]));
+ const sourceSHA256=sha(JSON.stringify(paths.map(p=>[p,byPath[p]])));
+ const engine=runInNewContext(byPath['studies/chromatic.js']+'\n'+byPath['studies/geometry.js']+'\n({color:AZMLColor,geometry:AZMLGeometry})',{}, {timeout:1000});
+ const tokens=Object.fromEntries([...byPath['kit/tokens.css'].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));
  return {engine,sourceSHA256,tokens};
 }
 async function generateStudy(study,raw){
@@ -29,11 +29,11 @@ async function generateStudy(study,raw){
  return studyArtwork(study,raw,engine,sourceSHA256,tokens);
 }
 async function checkProject(dir,release){
- const project=await realpath(dir),manifestPath=await confined(project,'azml-project.json'),m=JSON.parse(await readFile(manifestPath,'utf8')),r=manifestIssues(m,release);
+ const project=await realpath(dir),manifestPath=await confined(project,'azml-project.json'),m=JSON.parse((await readBoundedFile(manifestPath,8*1024*1024)).toString('utf8')),r=manifestIssues(m,release);
  const error=s=>r.errors.push(s);
  for(const a of Array.isArray(m?.assets)?m.assets:[]){
   if(!a||!safePath(a.path))continue;
-  try{const f=await confined(project,a.path),b=await readFile(f);if(sha(b)!==a.sha256)error('Asset hash mismatch: '+a.path);
+  try{const f=await confined(project,a.path),b=await readBoundedFile(f,32*1024*1024);if(sha(b)!==a.sha256)error('Asset hash mismatch: '+a.path);
    if(a.path.endsWith('.svg')){const d=svgDimensions(b.toString('utf8'));if(!d||Math.abs(d.width-a.widthMM)>1e-6||Math.abs(d.height-a.heightMM)>1e-6)error('SVG root dimensions mismatch: '+a.path)}
   }catch(err){error('Asset '+a.path+': '+err.message)}
  }
@@ -89,7 +89,7 @@ try{
  else if(cmd==='studies'){if(args.join(' ')!=='list')throw Error('Use studies list');for(const [k,v] of Object.entries(studies))console.log(k+'  '+v)}
  else if(cmd==='context'){
   const o=options(args);only(o,['medium']);const medium=o.medium??'editorial';if(!['editorial','scientific','artistic'].includes(medium))throw Error('Unknown medium');
-  const paths=['DESIGN.md','style/color.md',...medium==='scientific'?['style/scientific-color.md','collections/scientific-visualization.md','style/figure-review.md']:medium==='artistic'?['style/artistic-color.md','style/optical-color.md']:['kit/tokens.css','style/typography.md']];
+  const paths=['DESIGN.md','style/color.md',...medium==='scientific'?['style/scientific-color.md','style/scientific-handbook.md','style/visual-foundations.md','style/figure-review.md','kit/federation.md','collections/scientific-visualization.md']:medium==='artistic'?['style/artistic-color.md','style/optical-color.md']:['kit/tokens.css','style/typography.md']];
   for(const p of paths)console.log('\n--- '+p+' ---\n'+await read(p));console.log('\nAdapt to the actual project intent. Inspect rendered work. See collections/works.md and kit/templates/.');
  }else if(cmd==='preview'){const o=options(args);only(o,['port']);await preview(Number(o.port??8765))}
  else if(cmd==='export'){

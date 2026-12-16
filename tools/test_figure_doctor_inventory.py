@@ -1,7 +1,11 @@
 """Local adapter tests: python -m unittest discover -s tools -p 'test_figure_doctor*.py'."""
 import hashlib
+from pathlib import Path
+import sys
 import unittest
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figure_doctor_inventory import inspect_svg, inspect_figure
 
 

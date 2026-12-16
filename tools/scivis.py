@@ -1,24 +1,17 @@
 """Experimental descriptive figure-claim audit. No OCR, fitting or inference."""
 import argparse
-import hashlib
 import json
 import math
-import os
 from pathlib import Path
-import stat
+import sys
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from azml_py.io_safe import load_json_strict, need, read_bounded_bytes as read_bounded, sha256_bytes as sha
 
 STATES = {"measured", "missing", "excluded", "not_applicable", "below_detection", "estimator_refused"}
 EVIDENCE = {"observed", "predicted", "simulated", "illustrative"}
 OPS = {"mean", "mean_difference", "fraction_ge", "max_ids"}
-
-
-def sha(raw):
-    return hashlib.sha256(raw).hexdigest()
-
-
-def need(ok, msg):
-    if not ok:
-        raise ValueError(msg)
 
 
 def finite(v):
@@ -31,15 +24,7 @@ def name(v):
 
 def load(raw):
     need(len(raw) <= 8 * 1024 * 1024, "Input budget exceeded")
-    def pairs(items):
-        out = {}
-        for k, v in items:
-            need(k not in out, "Duplicate JSON key")
-            out[k] = v
-        return out
-    def constant(v):
-        raise ValueError("Nonfinite JSON constant: " + v)
-    return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+    return load_json_strict(raw)
 
 
 def ledger(source):
@@ -169,21 +154,12 @@ def metamorphic(base, variant, mode, factor=None):
             "nonClaim": "Only named transformation on supplied triples; not a sensitivity test of scientific conclusions or an independent rendering check."}
 
 
-def read_bounded(path, limit=8 * 1024 * 1024):
-    with Path(path).open("rb") as f:
-        st = os.fstat(f.fileno())
-        need(stat.S_ISREG(st.st_mode), "Regular file required")
-        data = f.read(limit + 1)
-    need(len(data) <= limit, "Input budget exceeded")
-    return data
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path); p.add_argument("contract", type=Path); p.add_argument("display", type=Path)
     p.add_argument("--figure", type=Path)
     args = p.parse_args()
-    r = audit(read_bounded(args.source), read_bounded(args.contract), read_bounded(args.display),
+    r = audit(read_bounded(args.source, 8 * 1024 * 1024), read_bounded(args.contract, 8 * 1024 * 1024), read_bounded(args.display, 8 * 1024 * 1024),
               read_bounded(args.figure, 32 * 1024 * 1024) if args.figure else None)
     print(json.dumps(r, indent=2, allow_nan=False))
     if r["findings"]:

@@ -1,8 +1,13 @@
 """Opt-in real browser test: set AZML_CHROMIUM; sandbox enabled by default."""
 import hashlib
 import os
-import unittest
+from pathlib import Path
 import struct
+import sys
+import unittest
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figure_doctor_render import prepare, inspect_rendered
 
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><style>.label {font-size:10px;fill:#123456} .hide {display:none}</style><g font-family="sans-serif" transform="translate(10 5)"><text class="label" x="10" y="20">Alpha &#946; &#8212; 0</text><text class="label" transform="translate(100 30) rotate(-90)">Rotate</text><text class="hide" x="0" y="20">hidden</text><text class="label" x="1" y="80"><tspan>Nested</tspan></text></g><rect x="190" y="80" width="20" height="10"/></svg>'

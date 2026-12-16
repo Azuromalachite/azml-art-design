@@ -1,71 +1,30 @@
 """Review-only SVG presentation corrections. Trusted static inputs, no in-place edits."""
 import argparse
-import hashlib
-import json
 import math
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 
-NS="{http://www.w3.org/2000/svg}"
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from azml_py.color import contrast_ratio as ratio
+from azml_py.io_safe import dump_json as dump, load_json_strict, need, read_bounded_bytes as read, sha256_bytes as sha
+from azml_py.svg_safe import MAX_SVG_BYTES, SVG_NS as NS, iter_bounded_elements, parse_bounded_svg, parse_viewbox, serialize_svg
+
 TAGS=set("svg g title desc metadata text rect circle ellipse line polyline polygon path".split())
-HEX=re.compile(r"#[0-9a-fA-F]{6}\Z")
 ID=re.compile(r"element-([1-9][0-9]*)\Z")
 
-def sha(b):
-    return hashlib.sha256(b).hexdigest()
-
-def need(ok,msg):
-    if not ok:
-        raise ValueError(msg)
-
-def read(path,limit=32*1024*1024):
-    p=Path(path)
-    need(p.stat().st_size<=limit,"Input budget exceeded")
-    return p.read_bytes()
-
-def dump(o):
-    return (json.dumps(o,ensure_ascii=False,allow_nan=False,sort_keys=True,indent=2)+"\n").encode()
-
-def load_json_strict(raw):
-    def pairs(items):
-        out={}
-        for k,v in items:
-            need(k not in out,"Duplicate JSON key: "+k)
-            out[k]=v
-        return out
-    def reject_const(c):
-        raise ValueError("Non-finite JSON constant refused: "+c)
-    return json.loads(raw.decode("utf-8"),object_pairs_hook=pairs,parse_constant=reject_const)
-
 def tree(raw):
-    need(len(raw)<=4*1024*1024,"SVG budget exceeded")
-    s=raw.decode("utf-8-sig")
-    need(not re.search(r"<!\s*(DOCTYPE|ENTITY)\b|<!--|<\?(?!xml\s)",s,re.I),"Active XML or comments refused")
-    root=ET.fromstring(s)
-    need(root.tag==NS+"svg" and "viewBox" in root.attrib,"Explicit SVG viewBox required")
+    root=parse_bounded_svg(raw,forbid_comments=True,forbid_cdata=True)
+    parse_viewbox(root)
     nodes=[]
-    stack=[(root,0)]
-    total=0
-    while stack:
-        e,depth=stack.pop()
-        total+=1
-        need(total<=20000 and depth<=64,"Element/depth budget exceeded")
-        stack.extend((child,depth+1) for child in reversed(list(e)))
+    for e,_depth in iter_bounded_elements(root):
         need(e.tag.startswith(NS) and e.tag[len(NS):] in TAGS and (e is root or e.tag!=NS+"svg"),"Unsupported SVG element")
         need(not any(k.startswith("{") or k.lower().startswith("on") or k.lower() in ("style","class","href","src","filter","mask","clip-path") or re.search(r"url\s*\(|javascript:|data:|\\",v,re.I) for k,v in e.attrib.items()),"CSS, active or complex SVG refused")
         if e.tag in {NS+x for x in ("text","rect","circle","ellipse")}:
             nodes.append(e)
     return root,nodes
-
-def ratio(a,b):
-    def lum(h):
-        need(isinstance(h,str) and HEX.fullmatch(h),"Expected opaque #RRGGBB")
-        c=[int(h[i:i+2],16)/255 for i in (1,3,5)]
-        c=[x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c]
-        return sum(x*w for x,w in zip(c,(.2126,.7152,.0722)))
-    x,y=lum(a),lum(b)
-    return (max(x,y)+.05)/(min(x,y)+.05)
 
 def protected(root,nodes,changes):
     # Compare all element attributes, text, tails and order except exact authorized pairs.
@@ -135,8 +94,7 @@ def propose(raw,inventory_bytes,report_bytes,policy_bytes,evidence):
     for c in changes:
         nodes[int(c["id"].split("-")[-1])-1].set(c["attribute"],c["new"])
     need(protected(root,nodes,changes)==before,"Protected SVG content changed")
-    ET.register_namespace("",NS[1:-1])
-    candidate=ET.tostring(root,encoding="utf-8")
+    candidate=serialize_svg(root,encoding="utf-8")
     rr,nn=tree(candidate)
     need(protected(rr,nn,changes)==before,"Serialization changed protected SVG content")
     plan={"version":1,"status":"proposal-not-approved","sourceSHA256":sha(raw),"candidateSHA256":sha(candidate),"inventorySHA256":sha(inventory_bytes),"reportSHA256":sha(report_bytes),"policySHA256":sha(policy_bytes),"evidenceSHA256":sha(evidence),"protectedSHA256":before,"changes":changes,"refused":refused,"manualFindings":[f["number"] for f in r["findings"] if not (f["rule"]=="TYP-001" and any(c["action"]=="font-size" and f["message"].startswith(c["id"]+" ") for c in changes))],"nonClaim":"Only authorized SVG attributes changed. Scientific semantics, declared background and visual readability require human review."}
@@ -193,11 +151,11 @@ def main():
     for k in ("verification","reviewer","note","out"):q.add_argument(k)
     a=p.parse_args()
     if a.cmd=="propose":
-        candidate,plan=propose(*(read(getattr(a,k)) for k in ("source","inventory","report","policy","evidence")))
+        candidate,plan=propose(read(a.source,MAX_SVG_BYTES),*(read(getattr(a,k)) for k in ("inventory","report","policy","evidence")))
         out=Path(a.out);out.mkdir(exist_ok=False)
         (out/"candidate.svg").write_bytes(candidate);(out/"plan.json").write_bytes(dump(plan))
     elif a.cmd=="verify":
-        v=verify(*(read(getattr(a,k)) for k in ("source","candidate","plan","inventory","report","policy","evidence","after_inventory","after_report","before_png","after_png")))
+        v=verify(read(a.source,MAX_SVG_BYTES),read(a.candidate,MAX_SVG_BYTES),*(read(getattr(a,k)) for k in ("plan","inventory","report","policy","evidence","after_inventory","after_report")),read(a.before_png,64*1024*1024),read(a.after_png,64*1024*1024))
         with Path(a.out).open("xb") as f:f.write(dump(v))
         if v["status"]=="blocked":raise SystemExit(1)
     else:

@@ -1,13 +1,10 @@
 /* Optional declaration-level scientific semantics. No inference from pixels. */
-const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
-const str=x=>typeof x==="string"&&x.trim().length>0;
+import {isObj as obj,nonempty as str,near as nearTol,OBSERVATION_STATES as states,EVIDENCE_KINDS as evidence} from './lib/common.mjs';
 const num=Number.isFinite;
 const nat=x=>Number.isSafeInteger(x)&&x>=0;
-const near=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+const near=(a,b)=>nearTol(a,b,1e-8);
 function require_(ok,msg){if(!ok)throw Error("Semantic contract: "+msg);}
 const kinds=["confidence","credible","prediction","sd","sem","quantile","range","none"];
-const evidence=["observed","predicted","simulated","illustrative"];
-const states=["measured","rounded_or_thresholded","missing","excluded","not_applicable","below_detection","estimator_refused"];
 export const semanticRules={
  "SEM-001":{source:"S01/S03/S04",level:"warning",remedy:"Identify uncertainty type, level where applicable, construction, independent unit, and why any interval is omitted."},
  "SEM-002":{source:"S04",level:"error",remedy:"Reconcile group counts, numerator, denominator and reported proportion; preserve missing/excluded states."},

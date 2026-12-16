@@ -3,52 +3,45 @@ No external assets, scripts or active SVG. Default Chromium sandbox is required.
 """
 from __future__ import annotations
 import argparse
-import hashlib
 import importlib.metadata
-import json
 import math
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 
-NS = "{http://www.w3.org/2000/svg}"
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from azml_py.io_safe import read_bounded_bytes, sha256_bytes, write_json_lf
+from azml_py.svg_safe import (
+    MAX_SVG_BYTES as MAX_BYTES,
+    SVG_NS as NS,
+    iter_bounded_elements,
+    parse_bounded_svg,
+    parse_root_length_px,
+    parse_viewbox,
+    serialize_svg,
+)
+
 TAGS = set("svg g title desc metadata style text tspan rect circle ellipse line polyline polygon path".split())
-MAX_BYTES = 4 * 1024 * 1024
 MAX_PIXELS = 20_000_000
 
 
 def prepare(raw, width_mm, dpi):
     if len(raw) > MAX_BYTES or not math.isfinite(width_mm) or not 10 <= width_mm <= 500 or not isinstance(dpi, int) or not 72 <= dpi <= 600:
         raise ValueError("Input or publication size exceeds pilot limits")
-    s = raw.decode("utf-8-sig")
-    if re.search(r"<!\s*(DOCTYPE|ENTITY)\b|<!\[CDATA\[|<\?(?!xml\s)", s, re.I):
-        raise ValueError("DTD/entity, CDATA or processing instruction refused")
-    root = ET.fromstring(s)
-    if root.tag != NS+"svg" or "viewBox" not in root.attrib:
-        raise ValueError("Explicit SVG viewBox required")
-    v = [float(x) for x in re.split(r"[\s,]+", root.attrib["viewBox"].strip())]
-    if len(v) != 4 or not all(map(math.isfinite, v)) or not 0 < v[2] <= 1e7 or not 0 < v[3] <= 1e7:
-        raise ValueError("Invalid viewBox")
+    root = parse_bounded_svg(raw, forbid_cdata=True)
+    v = parse_viewbox(root)
     # Preserve declared aspect; refuse ambiguous physical viewport rather than silently crop.
-    def length(x):
-        m = re.fullmatch(r"(\d+(?:\.\d+)?)(px|pt|mm|cm|in)?", x.strip())
-        if not m:
-            raise ValueError("Unsupported root length")
-        return float(m[1])*{None:1,"px":1,"pt":96/72,"mm":96/25.4,"cm":960/25.4,"in":96}[m[2]]
     if "width" in root.attrib and "height" in root.attrib:
-        w0,h0 = length(root.attrib["width"]),length(root.attrib["height"])
+        w0,h0 = parse_root_length_px(root.attrib["width"]),parse_root_length_px(root.attrib["height"])
         if min(w0,h0)<=0 or not math.isclose(w0/h0,v[2]/v[3],rel_tol=.002):
             raise ValueError("Source viewport/viewBox aspect mismatch")
     elif "width" in root.attrib or "height" in root.attrib:
         raise ValueError("Both source dimensions or neither required")
-    n=0
-    stack=[(root,0)]
-    while stack:
-        e,depth=stack.pop()
-        n+=1
-        if n>20000 or depth>64 or not e.tag.startswith(NS) or e.tag[len(NS):] not in TAGS or (e is not root and e.tag==NS+"svg"):
+    for e, _depth in iter_bounded_elements(root):
+        if not e.tag.startswith(NS) or e.tag[len(NS):] not in TAGS or (e is not root and e.tag==NS+"svg"):
             raise ValueError("Unsupported SVG element or element/depth budget")
-        stack.extend((child,depth+1) for child in reversed(list(e)))
         for k,a in e.attrib.items():
             if k.startswith("{") or k.lower().startswith("on") or k.lower() in ("href","src","base") or re.search(r"url\s*\(|@|\\|javascript:|data:",a,re.I):
                 raise ValueError("External or active attribute refused")
@@ -64,8 +57,7 @@ def prepare(raw, width_mm, dpi):
         raise ValueError("Preview exceeds pixel budget")
     root.set("width",str(w))
     root.set("height",str(h))
-    ET.register_namespace("",NS[1:-1])
-    svg=ET.tostring(root,encoding="unicode")
+    svg=serialize_svg(root,encoding="unicode")
     return svg,w,h
 
 
@@ -142,10 +134,10 @@ def inspect_rendered(raw, width_mm, dpi=300, executable=None, trusted_no_sandbox
                 raise ValueError("Inventory budget exceeded")
             data["fontInspection"]=platform_fonts(context,page,data)
             preview=page.screenshot(timeout=15000,animations="disabled")
-            data.update(schemaVersion=1,kind="svg-rendered",axes=[],bars=[],sourceSHA256=hashlib.sha256(raw).hexdigest(),
+            data.update(schemaVersion=1,kind="svg-rendered",axes=[],bars=[],sourceSHA256=sha256_bytes(raw),
                 render={"browser":browser.version,"playwright":importlib.metadata.version("playwright"),"dpi":dpi,
                         "requestedWidthMM":width_mm,"actualWidthMM":w*25.4/dpi,"actualHeightMM":h*25.4/dpi,
-                        "sandboxRequested":not trusted_no_sandbox,"previewSHA256":hashlib.sha256(preview).hexdigest()},
+                        "sandboxRequested":not trusted_no_sandbox,"previewSHA256":sha256_bytes(preview)},
                 limitations=["Trusted static subset only; no external assets, paths-to-text recovery or arbitrary SVG support.",
                     "Browser axis-aligned bounds, not ink outlines, clipping, occlusion or proof of actual glyph coverage.",
                     "Computed font family is a requested stack; optional CDP platformFonts report used faces, not missing-glyph certification. Local fallback may vary.",
@@ -167,12 +159,14 @@ def main():
     p.add_argument("--chromium")
     p.add_argument("--trusted-no-sandbox",action="store_true",help="Only for trusted inputs in an already isolated execution environment")
     a=p.parse_args()
-    if a.svg.stat().st_size>MAX_BYTES or a.inventory.resolve()==a.preview.resolve() or a.inventory.exists() or a.preview.exists():
-        p.error("Oversize input or existing/duplicate output path")
-    i,png=inspect_rendered(a.svg.read_bytes(),a.width_mm,a.dpi,a.chromium,a.trusted_no_sandbox)
-    with a.inventory.open("x",encoding="utf-8",newline="\n") as f:
-        json.dump(i,f,ensure_ascii=False,allow_nan=False,indent=2)
-        f.write("\n")
+    if a.inventory.resolve()==a.preview.resolve() or a.inventory.exists() or a.preview.exists():
+        p.error("Existing or duplicate output path")
+    try:
+        raw=read_bounded_bytes(a.svg,MAX_BYTES)
+    except ValueError as exc:
+        p.error(str(exc))
+    i,png=inspect_rendered(raw,a.width_mm,a.dpi,a.chromium,a.trusted_no_sandbox)
+    write_json_lf(a.inventory,i)
     with a.preview.open("xb") as f:
         f.write(png)
 

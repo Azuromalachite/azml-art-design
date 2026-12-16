@@ -1,6 +1,9 @@
 /* Machado et al. 2009 severity 1.0 numerical coefficients, applied in linear sRGB.
    DOI 10.1109/TVCG.2009.113; values cross-checked against palettecore R/cvd.R.
    D65 CIELAB Euclidean distance is a screening proxy, not a CVD observer model. */
+import {linToSrgb as srgb,hexToLinearRGB as rgb,linearLuminance as Y,linearContrast as ratio} from './lib/color.mjs';
+import {isObj as obj,nonempty as str,escapeXML as esc} from './lib/common.mjs';
+
 export const matrices={
  protanopia:[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]],
  deuteranopia:[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.011820,.042940,.968881]],
@@ -12,14 +15,8 @@ export const cvdRules={
  "CVD-002":{source:"S06",level:"advisory",remedy:"Review declared cue differences on actual marks and in the legend; ensure the cue remains readable."},
  "CVD-003":{source:"S06; Machado2009",level:"advisory",remedy:"Inspect simulated foreground/background contrast and consider a darker or lighter text/mark."}
 };
-const str=x=>typeof x==="string"&&x.trim().length>0;
-const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const clip=x=>Math.max(0,Math.min(1,x));
-const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
-const srgb=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;
-const rgb=h=>{if(typeof h!=="string"||!/^#[0-9a-f]{6}$/i.test(h))throw Error("Expected opaque #RRGGBB");return h.slice(1).match(/../g).map(v=>lin(parseInt(v,16)/255));};
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const Y=a=>dot([.2126,.7152,.0722],a);
 export function simulate(h,mode){
  const a=rgb(h);
  if(!conditions.includes(mode))throw Error("Unknown simulation condition");
@@ -35,7 +32,6 @@ export function lab(a){
  return [116*y-16,500*(x-y),200*(y-z)];
 }
 export function deltaE(a,b){const x=lab(a),y=lab(b);return Math.hypot(...x.map((v,i)=>v-y[i]));}
-const ratio=(a,b)=>(Math.max(Y(a),Y(b))+.05)/(Math.min(Y(a),Y(b))+.05);
 export function cvdAudit(c){
  if(!obj(c)||c.version!==1)throw Error("CVD contract version 1 required");
  const threshold=c.deltaEThreshold??10;
@@ -88,7 +84,6 @@ export function cvdAudit(c){
  }
  return {coverage,findings,model:{name:"Machado2009 endpoint matrices",severity:1,conditions,matrices,metric:"DeltaE76, CIELAB D65, clipped unquantized linear sRGB",threshold},groups,contrastPairs,nonClaim:"Simulation proxy, not individual perception, accessibility certification or final-render validation. Grayscale is an additional luminance view, not a CVD type."};
 }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function swatchSVG(report){
  const w=760,row=27,h=60+report.groups.reduce((n,g)=>n+row*(g.categories.length+1),0);
  if(h>20000)throw Error("Swatch sheet too large");

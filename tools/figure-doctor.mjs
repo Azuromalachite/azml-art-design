@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /* Experimental, read-only Figure Doctor. Inventory coordinates: top-left,
    x/y/w/h in a common canvas unit. Never execute or render input SVG/code. */
-import {readFile,writeFile,stat} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
+import {writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {HEX as hex,luminance,contrast} from './lib/color.mjs';
+import {isObj as obj,nonempty as str,isSha256,sha256 as sha,near,escapeXML as esc,readBoundedFile as bounded,OBSERVATION_STATES,EVIDENCE_KINDS} from './lib/common.mjs';
 import {semanticAudit,semanticRules} from './figure-doctor-semantics.mjs';
 import {cvdAudit,cvdRules,swatchSVG} from './figure-doctor-cvd.mjs';
+
+export {luminance,contrast};
 
 const rule=(source,level,remedy)=>({source,level,remedy});
 export const rules={
@@ -30,23 +33,12 @@ export const rules={
  "LAY-001":rule("H06/H07","advisory","Inspect reading order, alignment and whitespace at final dimensions.")
 };
 const finite=Number.isFinite;
-const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
-const str=x=>typeof x==="string"&&x.trim().length>0;
 const arr=(x,name,max=1500)=>{if(!Array.isArray(x)||x.length>max)throw Error("Invalid "+name);return x;};
 const fail=x=>{throw Error(x)};
-const hex=/^#[0-9a-f]{6}$/i;
-const sha=x=>createHash("sha256").update(x).digest("hex");
 const box=b=>obj(b)&&["x","y","w","h"].every(k=>finite(b[k]))&&b.w>=0&&b.h>=0;
 const area=b=>b.w*b.h;
 const inter=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
-const near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
 const pair=x=>Array.isArray(x)&&x.length===2&&x.every(finite)&&x[0]!==x[1];
-export function luminance(h){
- if(typeof h!=="string"||!hex.test(h))fail("Expected #RRGGBB");
- const a=h.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
- return a[0]*.2126+a[1]*.7152+a[2]*.0722;
-}
-export function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 function colorFamily(h){
  if(typeof h!=="string"||!hex.test(h))fail("Invalid category color");
  const [r,g,b]=h.slice(1).match(/../g).map(x=>parseInt(x,16));
@@ -54,11 +46,11 @@ function colorFamily(h){
 }
 export function validateInventory(i){
  if(!obj(i)||i.schemaVersion!==1||!["svg-estimate","svg-rendered","matplotlib-rendered","synthetic"].includes(i.kind)||!obj(i.canvas)||!finite(i.canvas.width)||!finite(i.canvas.height)||i.canvas.width<=0||i.canvas.height<=0||i.canvas.width>1e7||i.canvas.height>1e7)fail("Invalid inventory/canvas");
- if(i.sourceSHA256!==undefined&&(typeof i.sourceSHA256!=="string"||!/^[a-f0-9]{64}$/.test(i.sourceSHA256)))fail("Invalid source digest");
+ if(i.sourceSHA256!==undefined&&!isSha256(i.sourceSHA256))fail("Invalid source digest");
  if(!Array.isArray(i.limitations)||i.limitations.some(x=>!str(x)))fail("Missing coverage limitations");
  if(i.kind==="svg-rendered"){
   const r=i.render;
-  if(!obj(r)||!finite(r.dpi)||r.dpi<72||r.dpi>600||!finite(r.actualWidthMM)||!finite(r.actualHeightMM)||!near(r.actualWidthMM,i.canvas.width*25.4/r.dpi)||!near(r.actualHeightMM,i.canvas.height*25.4/r.dpi)||typeof r.previewSHA256!=="string"||!/^[a-f0-9]{64}$/.test(r.previewSHA256)||!i.sourceSHA256)fail("Invalid rendered SVG size/digest receipt");
+  if(!obj(r)||!finite(r.dpi)||r.dpi<72||r.dpi>600||!finite(r.actualWidthMM)||!finite(r.actualHeightMM)||!near(r.actualWidthMM,i.canvas.width*25.4/r.dpi)||!near(r.actualHeightMM,i.canvas.height*25.4/r.dpi)||!isSha256(r.previewSHA256)||!i.sourceSHA256)fail("Invalid rendered SVG size/digest receipt");
  }
  const ids=new Set();
  for(const t of arr(i.texts,"texts")){
@@ -87,7 +79,7 @@ export function diagnose(i,m=null,options={}){
  const {widthMM=i.render?.actualWidthMM??null,minTextPt=7,inventorySHA256=null}=options;
  if(widthMM!==null&&(!finite(widthMM)||widthMM<=0||widthMM>10000))fail("Invalid final width");
  if(!finite(minTextPt)||minTextPt<=0||minTextPt>100)fail("Invalid text threshold");
- if(m!==null&&(!obj(m)||m.schemaVersion!==1||typeof inventorySHA256!=="string"||!/^[a-f0-9]{64}$/.test(inventorySHA256)||m.inventorySHA256!==inventorySHA256))fail("Evidence manifest does not match inventory digest");
+ if(m!==null&&(!obj(m)||m.schemaVersion!==1||!isSha256(inventorySHA256)||m.inventorySHA256!==inventorySHA256))fail("Evidence manifest does not match inventory digest");
  const findings=[],coverage=Object.fromEntries(Object.keys(rules).map(k=>[k,{status:"not-evaluated",reason:"Required evidence unavailable or human judgment required"}]));
  const checked=(id,reason)=>{coverage[id]={status:"evaluated-with-limits",reason};};
  const add=(id,message,location=null,level=rules[id].level,basis="inventory")=>{
@@ -177,10 +169,10 @@ export function diagnose(i,m=null,options={}){
   }
   if(m.observations!==undefined){
    const o=m.observations;if(!obj(o))fail("Invalid observations");
-   const known=new Set(["measured","rounded_or_thresholded","missing","excluded","not_applicable","below_detection","estimator_refused"]);
+   const known=new Set(OBSERVATION_STATES);
    const num=r=>["measured","rounded_or_thresholded"].includes(r.state);
    const map=(rows,name)=>{const result=new Map();for(const r of arr(rows,name,5000)){
-    if(!obj(r)||!str(r.id)||result.has(r.id)||!known.has(r.state)||!["observed","predicted","simulated","illustrative"].includes(r.evidence)||!(r.value===null||finite(r.value)))fail("Invalid "+name+" row");
+    if(!obj(r)||!str(r.id)||result.has(r.id)||!known.has(r.state)||!EVIDENCE_KINDS.includes(r.evidence)||!(r.value===null||finite(r.value)))fail("Invalid "+name+" row");
     if(num(r)?!finite(r.value):r.value!==null)add("ENC-003",name+" "+r.id+" state/value inconsistency",null,"error","declaration");
     if(r.state==="below_detection"&&!finite(r.limit))add("ENC-003",name+" "+r.id+" lacks a detection limit",null,"error","declaration");
     result.set(r.id,r);
@@ -230,7 +222,6 @@ export function diagnose(i,m=null,options={}){
  coverage["LAY-001"]={status:"human-review",reason:"Alignment, whitespace and reading order require final-render inspection."};
  return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,render:i.render??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,semantics,cvd,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
 }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function overlay(report){
  const {width:w,height:h}=report.canvas;
  // Safe diagnostic map, not the original artwork. Preserve coordinate space.
@@ -241,7 +232,6 @@ export function overlay(report){
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Diagnostic coordinate map only; source artwork not embedded">'+b+'</svg>\n';
 }
-async function bounded(path){if((await stat(path)).size>8*1024*1024)fail("Input exceeds 8 MiB");return readFile(path);}
 async function main(){
  const [path,...rest]=process.argv.slice(2);
  if(!path||path==="--help"){console.log("node tools/figure-doctor.mjs INVENTORY.json [--manifest JSON] [--width-mm N] [--min-text-pt N] [--report NEW.json] [--overlay NEW.svg] [--cvd-swatches NEW.svg]");return;}
