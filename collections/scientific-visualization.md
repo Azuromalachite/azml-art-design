@@ -30,4 +30,6 @@ Treat these as reading leads, not a claim that every article has been read in fu
 
 ## Reading to practice
 
+Explore the [Tool Atlas](tool-atlas.md) for related visualization software and [reuse decisions](tool-reuse.md) for visualization linting, color, provenance and regression research.
+
 [Scientific figure review](../style/figure-review.md) records access levels and a proposed AZML inspection sequence. Full journal article bodies were not accessible in the 15 December review; the notes distinguish publisher guidance, summaries, metadata and our own proposals.
