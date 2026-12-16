@@ -61,6 +61,8 @@ Never approve a baseline from the candidate being evaluated without independent 
 
 ## Executed / not executed
 
+Read-back committed directory code: three test bodies passed in a JavaScript assertion harness (schema/unique IDs and review tiers; combined query/facets/empty result; all 56 static links represented). Seven HTML IDs unique; literal UI ID lookups present. Initial search for color simulation omitted Colorspacious; its task wording corrected in both representations. Actual browser DOM interactions, native Node test runner and existing full core suite not executed. The optional Python probe script itself and pytest-mpl fixture have not been executed end-to-end; baseline reproduced independently as described below.
+
 On 2026-12-16, independent native Matplotlib 3.10.8 / NumPy 2.3.5 baseline reproduction gave 6/6 labels, 5 intersecting pairs, 0 outside axes, 180.0 mm width. This is a baseline fixture sanity check, not executed upstream engine comparison. All eight candidate Python modules absent in the available environment (dartwork_mpl, journalfig, colorspacious, daltonlens, adjustText, textalloc, reprofig, pytest_mpl). Configured pip source could not resolve Colorspacious in a no-dependency download attempt. No dependency installs or package downloads succeeded. Color Buddy not installed or exercised. Probe scripts authored against inspected docs, runtime compatibility pending; no external engine promoted, custom implementation removed, or new CI dispatched. Next: run the probes on a reviewed environment, expand controls, inspect candidate reports, then decide separate adoption PRs.
 
 ## Literature leads
