@@ -50,7 +50,7 @@ function colorFamily(h){
  return r>g+45&&r>b+45?"red":g>r+45&&g>b+45?"green":"other";
 }
 export function validateInventory(i){
- if(!obj(i)||i.schemaVersion!==1||!["svg-estimate","matplotlib-rendered","synthetic"].includes(i.kind)||!obj(i.canvas)||!finite(i.canvas.width)||!finite(i.canvas.height)||i.canvas.width<=0||i.canvas.height<=0||i.canvas.width>1e7||i.canvas.height>1e7)fail("Invalid inventory/canvas");
+ if(!obj(i)||i.schemaVersion!==1||!["svg-estimate","svg-rendered","matplotlib-rendered","synthetic"].includes(i.kind)||!obj(i.canvas)||!finite(i.canvas.width)||!finite(i.canvas.height)||i.canvas.width<=0||i.canvas.height<=0||i.canvas.width>1e7||i.canvas.height>1e7)fail("Invalid inventory/canvas");
  if(i.sourceSHA256!==undefined&&(typeof i.sourceSHA256!=="string"||!/^[a-f0-9]{64}$/.test(i.sourceSHA256)))fail("Invalid source digest");
  if(!Array.isArray(i.limitations)||i.limitations.some(x=>!str(x)))fail("Missing coverage limitations");
  const ids=new Set();
@@ -77,7 +77,7 @@ export function validateInventory(i){
 }
 export function diagnose(i,m=null,options={}){
  validateInventory(i);
- const {widthMM=null,minTextPt=7,inventorySHA256=null}=options;
+ const {widthMM=i.render?.actualWidthMM??null,minTextPt=7,inventorySHA256=null}=options;
  if(widthMM!==null&&(!finite(widthMM)||widthMM<=0||widthMM>10000))fail("Invalid final width");
  if(!finite(minTextPt)||minTextPt<=0||minTextPt>100)fail("Invalid text threshold");
  if(m!==null&&(!obj(m)||m.schemaVersion!==1||typeof inventorySHA256!=="string"||!/^[a-f0-9]{64}$/.test(inventorySHA256)||m.inventorySHA256!==inventorySHA256))fail("Evidence manifest does not match inventory digest");
@@ -194,7 +194,7 @@ export function diagnose(i,m=null,options={}){
  // These are prompts, not automatic findings about the artifact.
  coverage["SAL-001"]={status:"human-review",reason:"Attention and relevance require the intended task and reader feedback."};
  coverage["LAY-001"]={status:"human-review",reason:"Alignment, whitespace and reading order require final-render inspection."};
- return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
+ return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,render:i.render??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function overlay(report){
@@ -213,7 +213,7 @@ async function main(){
  if(!path||path==="--help"){console.log("node tools/figure-doctor.mjs INVENTORY.json [--manifest JSON] [--width-mm N] [--min-text-pt N] [--report NEW.json] [--overlay NEW.svg]");return;}
  const flags={};for(let j=0;j<rest.length;j+=2){const k=rest[j];if(!["--manifest","--width-mm","--min-text-pt","--report","--overlay"].includes(k)||Object.hasOwn(flags,k)||!rest[j+1])fail("Invalid option "+k);flags[k]=rest[j+1];}
  const bytes=await bounded(path),m=flags["--manifest"]?JSON.parse(await bounded(flags["--manifest"])):null;
- const r=diagnose(JSON.parse(bytes),m,{inventorySHA256:sha(bytes),widthMM:flags["--width-mm"]===undefined?null:Number(flags["--width-mm"]),minTextPt:flags["--min-text-pt"]===undefined?7:Number(flags["--min-text-pt"])});
+ const r=diagnose(JSON.parse(bytes),m,{inventorySHA256:sha(bytes),widthMM:flags["--width-mm"]===undefined?undefined:Number(flags["--width-mm"]),minTextPt:flags["--min-text-pt"]===undefined?7:Number(flags["--min-text-pt"])});
  const json=JSON.stringify(r,null,2)+"\n";
  if(flags["--report"])await writeFile(flags["--report"],json,{flag:"wx"});
  if(flags["--overlay"])await writeFile(flags["--overlay"],overlay(r),{flag:"wx"});
