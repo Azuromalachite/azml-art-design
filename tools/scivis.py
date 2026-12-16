@@ -3,7 +3,9 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
+import stat
 
 STATES = {"measured", "missing", "excluded", "not_applicable", "below_detection", "estimator_refused"}
 EVIDENCE = {"observed", "predicted", "simulated", "illustrative"}
@@ -68,7 +70,7 @@ def compute(source, contract):
         return {"group": g, "evidence": evidence, "cohortIds": [r["id"] for r in cohort],
                 "contributorIds": [r["id"] for r in obs], "stateCounts": {s: sum(r["state"] == s for r in cohort) for s in sorted(STATES)}}, obs
     def mean(obs):
-        return math.fsum(r["value"] / len(obs) for r in obs) if obs else None
+        return math.fsum(r["value"] for r in obs) / len(obs) if obs else None
     for c in claims:
         need(isinstance(c, dict) and c.get("op") in OPS and name(c.get("id")) and c["id"] not in results, "Invalid claim identity/operation")
         op = c["op"]
@@ -148,9 +150,9 @@ def metamorphic(base, variant, mode, factor=None):
         need(finite(factor) and factor > 0 and sa["unit"] != sb["unit"], "Explicit positive scale and new unit required")
         for k, r in ra.items():
             expected = dict(r, value=r["value"] * factor if r["value"] is not None else None)
-            need(expected == rb[k], "Variant rows not exact scaled source")
+            need(same(expected, rb[k]), "Variant rows not scaled source")
         aa = {**aa, "claims": [{**c, **({"threshold": c["threshold"] * factor} if c["op"] == "fraction_ge" else {})} for c in aa["claims"]]}
-        need(aa == bb, "Claim changed beyond allowed threshold transformation")
+        need(same(aa, bb), "Claim changed beyond allowed threshold transformation")
     else:
         raise ValueError("Unsupported transformation")
     ops = {c["id"]: c["op"] for c in ca["claims"]}
@@ -167,12 +169,22 @@ def metamorphic(base, variant, mode, factor=None):
             "nonClaim": "Only named transformation on supplied triples; not a sensitivity test of scientific conclusions or an independent rendering check."}
 
 
+def read_bounded(path, limit=8 * 1024 * 1024):
+    with Path(path).open("rb") as f:
+        st = os.fstat(f.fileno())
+        need(stat.S_ISREG(st.st_mode), "Regular file required")
+        data = f.read(limit + 1)
+    need(len(data) <= limit, "Input budget exceeded")
+    return data
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path); p.add_argument("contract", type=Path); p.add_argument("display", type=Path)
     p.add_argument("--figure", type=Path)
     args = p.parse_args()
-    r = audit(args.source.read_bytes(), args.contract.read_bytes(), args.display.read_bytes(), args.figure.read_bytes() if args.figure else None)
+    r = audit(read_bounded(args.source), read_bounded(args.contract), read_bounded(args.display),
+              read_bounded(args.figure, 32 * 1024 * 1024) if args.figure else None)
     print(json.dumps(r, indent=2, allow_nan=False))
     if r["findings"]:
         raise SystemExit(1)

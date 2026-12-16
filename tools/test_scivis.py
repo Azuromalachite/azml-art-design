@@ -82,8 +82,23 @@ class ClaimTests(unittest.TestCase):
         for r in d:
             if r["unit"]=="bp":r["unit"]="scaled bp";r["value"]*=2
         self.assertEqual(metamorphic(base,bind(s,c,d),"positive-unit-scale",2)["status"],"declared-invariants-hold")
+        # Decimal unit conversion (bp -> kb, factor 0.001) must tolerate IEEE-754 rounding.
+        s2,c2,d2=fixture()
+        s2["unit"]="kb"
+        for r in s2["rows"]:
+            if r["value"] is not None:r["value"]=round(r["value"]*0.001,12)
+        for q in c2:
+            if q["op"]=="fraction_ge":q["threshold"]=round(q["threshold"]*0.001,12)
+        for r in d2:
+            if r["unit"]=="bp":r["unit"]="kb";r["value"]=round(r["value"]*0.001,12)
+        self.assertEqual(metamorphic(base,bind(s2,c2,d2),"positive-unit-scale",0.001)["status"],"declared-invariants-hold")
         d[0]["value"]+=1
         with self.assertRaises(ValueError):metamorphic(base,bind(s,c,d),"positive-unit-scale",2)
+
+    def test_mean_precision_seven_ones(self):
+        src={"version":1,"unit":"u","rows":[{"id":f"r{i}","group":"g","evidence":"observed","state":"measured","value":1.0} for i in range(7)]}
+        con={"version":1,"sourceSHA256":sha(raw(src)),"claims":[{"id":"m","op":"mean","group":"g","evidence":"observed"}]}
+        self.assertEqual(compute(src,con)["m"]["value"],1.0)
 
     def test_changed_cohort_is_not_invariance(self):
         s,c,d=fixture();base=bind(s,c,d)
