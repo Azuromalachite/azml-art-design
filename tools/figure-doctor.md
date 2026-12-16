@@ -2,6 +2,10 @@
 
 A local, read-only diagnostic companion to the [scientific handbook](../style/scientific-handbook.md), [visual foundations](../style/visual-foundations.md), and existing production checks. It identifies specific risks, records evidence and limitations, and proposes reversible remedies. It neither assigns an aesthetic score nor certifies publication readiness. No additional hosted CI, dependencies for SVG/core, or automatic corrections. Python 3.10+ and Node 20+; Matplotlib optional and already installed in the plotting environment.
 
+## Optional rendered SVG pilot (DIAG-RENDER01–03)
+
+See [controlled SVG rendering](figure-doctor-render.md) for trusted static SVGs with computed CSS, Unicode, transforms, browser text bounds, platform font reports and a nominal publication-size PNG preview. The restricted non-rendering adapter below remains the default for simple static inspection; the optional renderer has its own input and isolation boundaries.
+
 ## Start with the evidence you have
 
 For a simple static SVG (no browser, no execution of the SVG):
