@@ -4,7 +4,9 @@ Version 0.1 · Modern core · 16 December 2026
 
 A practical companion to [DESIGN.md](../DESIGN.md), [scientific color](scientific-color.md), and [figure review](figure-review.md). Read the [source register](../collections/pov-core-sources.md) for article titles, DOIs, reviewed locations and limitations. S01–S10 below refer to that register. This is AZML's original synthesis and working advice, not a publisher's checklist, scientific certification, or the complete historical Points of View collection.
 
-**Evidence → message → audience → encoding → composition → review → delivery.** Visual identity is a separate layer; it must not change the evidence.
+**Evidence → message → audience → encoding → composition → review → delivery.**
+
+The [visual foundations supplement](visual-foundations.md) extends this modern core with ten historical Points of View columns and a [working perception and composition laboratory](../studies/pov-foundations.html). The combined source register covers twenty supplied full-text articles; the collected historical volume remains unavailable. Visual identity is a separate layer; it must not change the evidence.
 
 ## CORE01 — From literature to practice
 
