@@ -260,10 +260,16 @@ def inspect_figure(fig):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("svg",type=Path)
+    p.add_argument("--out",type=Path,help="Optional new output JSON path (written UTF-8 LF)")
     args=p.parse_args()
     if args.svg.stat().st_size>MAX_BYTES:
         p.error("SVG exceeds size budget")
-    print(json.dumps(inspect_svg(args.svg.read_bytes()),allow_nan=False,indent=2))
+    payload=json.dumps(inspect_svg(args.svg.read_bytes()),allow_nan=False,indent=2)+"\n"
+    if args.out:
+        with args.out.open("x",encoding="utf-8",newline="\n") as f:
+            f.write(payload)
+    else:
+        print(payload,end="")
 
 
 if __name__=="__main__":

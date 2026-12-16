@@ -19,7 +19,7 @@ export function semanticAudit(contract){
  require_(obj(contract)&&contract.version===1,"expected version 1 object");
  const findings=[],coverage=Object.fromEntries(Object.keys(semanticRules).map(k=>[k,{status:"not-evaluated",reason:"Optional declaration unavailable"}]));
  const checked=(id,reason)=>coverage[id]={status:"evaluated-with-limits",reason};
- const add=(id,message,level=semanticRules[id].level)=>{if(findings.length>=500)throw Error("Semantic finding budget exceeded");findings.push({rule:id,message,level,basis:"declaration",location:null,...semanticRules[id],level});};
+ const add=(id,message,level=semanticRules[id].level)=>{if(findings.length>=500)throw Error("Semantic finding budget exceeded");findings.push({rule:id,message,basis:"declaration",location:null,...semanticRules[id],level});};
  const rows=(a,name)=>{require_(Array.isArray(a)&&a.length>0&&a.length<=500,name+" must be nonempty (max 500)");const seen=new Set();for(const r of a){require_(obj(r)&&str(r.id)&&!seen.has(r.id),name+" unique id required");seen.add(r.id);}return a;};
  if(contract.uncertainty!==undefined){
   checked("SEM-001","Declared interval semantics and optional source/display endpoints; not statistical recomputation or pixel inspection.");
