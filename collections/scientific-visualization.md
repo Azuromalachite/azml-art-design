@@ -28,6 +28,10 @@ Selected new columns (2026):
 
 Treat these as reading leads, not a claim that every article has been read in full. Source titles and links checked 15 December 2026.
 
+## Modern core — 16 December 2026
+
+Ten supplied article PDFs now support the [source register](pov-core-sources.md), [AZML Scientific Visualization Handbook v0.1](../style/scientific-handbook.md), and [original synthetic redesign study](../studies/pov-figure-studio.html). The source register records the reviewed sections and limitations, superseding the earlier access status only for these ten articles. No publisher PDFs are redistributed. Historical collection, checklist supplement and other reading leads remain outstanding.
+
 ## Reading to practice
 
 [Scientific figure review](../style/figure-review.md) records access levels and a proposed AZML inspection sequence. Full journal article bodies were not accessible in the 15 December review; the notes distinguish publisher guidance, summaries, metadata and our own proposals.
