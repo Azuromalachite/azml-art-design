@@ -57,6 +57,10 @@ export function validateInventory(i){
   if(!obj(t)||!str(t.id)||ids.has(t.id)||!box(t.box)||!finite(t.size)||t.size<=0||!["estimated","rendered"].includes(t.precision))fail("Invalid text record");
   ids.add(t.id);
  }
+ for(const t of arr(i.marks??[],"marks",5000)){
+  if(!obj(t)||!str(t.id)||ids.has(t.id)||!box(t.box)||!["estimated","rendered"].includes(t.precision))fail("Invalid shape record");
+  ids.add(t.id);
+ }
  const axisIds=new Set();
  for(const a of arr(i.axes,"axes")){
   if(!obj(a)||!str(a.id)||axisIds.has(a.id)||!pair(a.xlim)||!pair(a.ylim)||!str(a.xscale)||!str(a.yscale)||!box(a.box))fail("Invalid axis record");
@@ -96,6 +100,10 @@ export function diagnose(i,m=null,options={}){
     if(overlap>1&&overlap>0.05*Math.min(area(b),area(u.box)))add("GEO-001",t.id+" overlaps "+u.id,{x:Math.min(b.x,u.box.x),y:Math.min(b.y,u.box.y),w:Math.max(b.x+b.w,u.box.x+u.box.w)-Math.min(b.x,u.box.x),h:Math.max(b.y+b.h,u.box.y+u.box.h)-Math.min(b.y,u.box.y)},t.precision==="estimated"||u.precision==="estimated"?"advisory":"warning",t.precision==="estimated"||u.precision==="estimated"?"estimated":"rendered");
    }
   }
+ }
+ if(i.marks?.length){
+  checked("GEO-002","Selected text and simple shape extents versus canvas; clip paths, stroke and intentional cropping not evaluated.");
+  for(const t of i.marks){const b=t.box;if(area(b)>0&&inter(b,canvas)<area(b)-Math.max(1,area(b)*.005))add("GEO-002",t.id+" shape extends beyond canvas",b,"advisory",t.precision);}
  }
  const axes=new Map(i.axes.map(a=>[a.id,a])),bars=new Map(i.bars.map(b=>[b.id,b]));
  if(i.axes.some(a=>a.grid)){
