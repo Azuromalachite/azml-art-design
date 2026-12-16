@@ -58,7 +58,7 @@ Use new paths. Optional raster helper needs Pillow and NumPy in an isolated loca
 
 ## Verified results, 2026-12-16
 
-Five committed JS test bodies executed in a JS isolate assertion harness. Passed: clean controls, ten planted semantic mutations, valid eligible/zero-denominator controls, reference-only legend, known matrix endpoints, gamut clipping, distance symmetry/identity controls as tested, pair-specific cue behavior, contrast, optional integration and previous 22-fixture benchmark (19 detected, 0 missed, 0 extra). Native Node CLI and complete original suite not executed. New automatic rules SEM-001–005, CVD-001–003 (25 total registry rules including two prior human-review rules). No independent estimate of real-figure diagnostic accuracy.
+Five committed JS test bodies executed in a JS isolate assertion harness. Passed: clean controls, ten planted semantic mutations, valid eligible/zero-denominator controls, reference-only legend, known matrix endpoints, gamut clipping, black-to-white distance and identity controls, pair-specific cue behavior, contrast, optional integration and previous 22-fixture benchmark (19 detected, 0 missed, 0 extra). Native Node CLI and complete original suite not executed. New automatic rules SEM-001–005, CVD-001–003 (25 total registry rules including two prior human-review rules). No independent estimate of real-figure diagnostic accuracy.
 
 Native Python raster CLI smoke on exact committed blob 06ed893e2970b7032d5efb0fc10a0f74e48ef25f: 12 cross-language swatch RGB values matched, four 6×1 synthetic PNGs written with matching hashes and dimensions; mismatched source digest rejected with exit 2 and no output directory. NumPy 2.3.5, Pillow 12.3.0. This is a small fixture smoke, not a real-image rendering benchmark.
 
