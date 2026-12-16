@@ -33,7 +33,7 @@ Curate broadly, benchmark selectively, integrate sparingly. Snapshot 2026-12-16.
 | Resource | Task | Review / proposed engagement | Rights and caveat |
 |---|---|---|---|
 | [Color Buddy](https://github.com/mcnuttandrew/color-buddy) | Palette linting and proposed fixes | docs-reviewed / evaluate | BSD-3-Clause (repository metadata); Audit individual lint package and rules before installation |
-| [Colorspacious](https://colorspacious.readthedocs.io/en/latest/) | Color spaces and Machado CVD | docs-reviewed / evaluate | MIT (setup.py); Match linearization, gamut policy and severity |
+| [Colorspacious](https://colorspacious.readthedocs.io/en/latest/) | Color spaces and Machado CVD simulation | docs-reviewed / evaluate | MIT (setup.py); Match linearization, gamut policy and severity |
 | [DaltonLens Python](https://github.com/DaltonLens/DaltonLens-Python) | Model-based raster CVD simulation | docs-reviewed / evaluate | MIT (repository metadata); Different simulation models need not agree |
 | [colorblindcheck](https://github.com/Nowosad/colorblindcheck) | Pairwise palette distance screening | reference / curate | Review upstream license; No recognition threshold guarantee |
 | [Scientific Colour Maps](https://www.fabiocrameri.ch/colourmaps/) | Scientific continuous and categorical maps | reference / curate | Check specific release license and citation; Record version, direction and normalization |
