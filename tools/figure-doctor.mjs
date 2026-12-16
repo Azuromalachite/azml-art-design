@@ -5,9 +5,12 @@ import {readFile,writeFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {semanticAudit,semanticRules} from './figure-doctor-semantics.mjs';
+import {cvdAudit,cvdRules,swatchSVG} from './figure-doctor-cvd.mjs';
 
 const rule=(source,level,remedy)=>({source,level,remedy});
 export const rules={
+ ...semanticRules,...cvdRules,
  "GEO-001":rule("H10","warning","Inspect intersecting labels; use alternate offsets, a keyed legend or more space."),
  "GEO-002":rule("H06","warning","Inspect canvas bounds and export margins; preserve coordinates."),
  "TYP-001":rule("H08","advisory","Inspect text at intended final size; increase size or change layout if needed."),
@@ -195,10 +198,21 @@ export function diagnose(i,m=null,options={}){
   for(const k of ["units","denominator","uncertainty"])if(!str(m[k]))add("EVD-002","Missing "+k+" declaration",null,"advisory","declaration");
   if(m.imagePanel===true){checked("IMG-001","Presence of declared scale and processing notes only.");for(const k of ["physicalScale","imageProcessing"])if(!str(m[k]))add("IMG-001","Image panel lacks "+k+" declaration",null,"advisory","declaration");}
  }
+ let semantics=null,cvd=null;
+ if(m?.semantics!==undefined){
+  semantics=semanticAudit(m.semantics);
+  Object.assign(coverage,semantics.coverage);
+  for(const f of semantics.findings)add(f.rule,f.message,f.location,f.level,f.basis);
+ }
+ if(m?.cvd!==undefined){
+  cvd=cvdAudit(m.cvd);
+  Object.assign(coverage,cvd.coverage);
+  for(const f of cvd.findings)add(f.rule,f.message,f.location,f.level,f.basis);
+ }
  // These are prompts, not automatic findings about the artifact.
  coverage["SAL-001"]={status:"human-review",reason:"Attention and relevance require the intended task and reader feedback."};
  coverage["LAY-001"]={status:"human-review",reason:"Alignment, whitespace and reading order require final-render inspection."};
- return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,render:i.render??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
+ return {schemaVersion:1,kind:i.kind,inventorySHA256,sourceSHA256:i.sourceSHA256??null,render:i.render??null,canvas:i.canvas,finalWidthMM:widthMM,minTextPt,coverage,findings,semantics,cvd,limitations:i.limitations,nonClaim:"No clean bill of health, scientific validation, aesthetic score or accessibility certification. Unchecked and human-review rules remain open. Declarations are not independently verified."};
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 export function overlay(report){
@@ -214,13 +228,15 @@ export function overlay(report){
 async function bounded(path){if((await stat(path)).size>8*1024*1024)fail("Input exceeds 8 MiB");return readFile(path);}
 async function main(){
  const [path,...rest]=process.argv.slice(2);
- if(!path||path==="--help"){console.log("node tools/figure-doctor.mjs INVENTORY.json [--manifest JSON] [--width-mm N] [--min-text-pt N] [--report NEW.json] [--overlay NEW.svg]");return;}
- const flags={};for(let j=0;j<rest.length;j+=2){const k=rest[j];if(!["--manifest","--width-mm","--min-text-pt","--report","--overlay"].includes(k)||Object.hasOwn(flags,k)||!rest[j+1])fail("Invalid option "+k);flags[k]=rest[j+1];}
+ if(!path||path==="--help"){console.log("node tools/figure-doctor.mjs INVENTORY.json [--manifest JSON] [--width-mm N] [--min-text-pt N] [--report NEW.json] [--overlay NEW.svg] [--cvd-swatches NEW.svg]");return;}
+ const flags={};for(let j=0;j<rest.length;j+=2){const k=rest[j];if(!["--manifest","--width-mm","--min-text-pt","--report","--overlay","--cvd-swatches"].includes(k)||Object.hasOwn(flags,k)||!rest[j+1])fail("Invalid option "+k);flags[k]=rest[j+1];}
  const bytes=await bounded(path),m=flags["--manifest"]?JSON.parse(await bounded(flags["--manifest"])):null;
  const r=diagnose(JSON.parse(bytes),m,{inventorySHA256:sha(bytes),widthMM:flags["--width-mm"]===undefined?undefined:Number(flags["--width-mm"]),minTextPt:flags["--min-text-pt"]===undefined?7:Number(flags["--min-text-pt"])});
+ if(flags["--cvd-swatches"]&&!r.cvd?.groups.length)fail("CVD swatches require declared categorical groups");
  const json=JSON.stringify(r,null,2)+"\n";
  if(flags["--report"])await writeFile(flags["--report"],json,{flag:"wx"});
  if(flags["--overlay"])await writeFile(flags["--overlay"],overlay(r),{flag:"wx"});
+ if(flags["--cvd-swatches"])await writeFile(flags["--cvd-swatches"],swatchSVG(r.cvd),{flag:"wx"});
  process.stdout.write(json);
  if(r.findings.some(f=>f.level==="error"))process.exitCode=1;
 }
