@@ -2,6 +2,10 @@
 
 This is AZML's working checklist, not a reproduction of Jambor's checklist or a publisher compliance standard. It applies to scientific figures, not artistic palettes. The reading collection remains [here](../collections/scientific-visualization.md).
 
+## Modern core update (16 December 2026)
+
+The [scientific visualization handbook](scientific-handbook.md) and [source register](../collections/pov-core-sources.md) now extend this checklist using ten supplied article PDFs. Start with message, audience and viewing context; distinguish zero, missing, excluded, non-detection and estimator refusal; record one-second and reverse feedback from a human reader. For image figures and companion websites, use the corresponding handbook modules. The access levels below are retained as a historical record, not the current access status. Existing technical checks remain unchanged.
+
 ## Source-grounded notes (15 December 2026)
 
 | Source | What was accessible | Implication for AZML |
