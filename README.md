@@ -14,6 +14,11 @@ A personal archive of the art, design, references, books, palettes, and typograp
   - [kit/templates/editorial-page.html](kit/templates/editorial-page.html) — clean editorial web page starter
   - [kit/templates/poster-a2.svg](kit/templates/poster-a2.svg) — editable A2 modular poster starter
 
+## Research federation (opt-in pilot)
+
+- [Federation guide](kit/federation.md) — versioned shared scientific figure grammar, project-local editorial identities, style adapters and review/migration workflow.
+- [Machine-readable contract](kit/federation.json) — pilot 0.1.0; existing studio tokens remain unchanged. Pin a reviewed commit in each consumer; no automatic rollout.
+
 ## Production tools
 
 - [Optional CLI and release review](tools/) — medium context, local preview server, editable SVG plate export for all 8 studies, and technical checks. Creative judgment remains human.

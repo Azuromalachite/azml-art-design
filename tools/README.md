@@ -18,6 +18,10 @@ node tools/azml.mjs check --project ./my-film --release yes
 - Check inspects the explicit manifest, declared asset paths/hashes, SVG root dimensions, studio token agreement, scientific encoding declarations and optical replay. It does not run external project code. Draft gaps are notes; structural failures are errors. It does not parse general XML, verify external URLs or certify licenses or accessibility.
 - Review prints the current fingerprint and human checklist. It does not approve anything or modify the manifest. After actual review, set status to release-candidate and complete review claims first, run review again, then enter the fingerprint. Release checks reject stale fingerprints and changed assets. A fingerprint binds declarations, not the identity of a reviewer or the truth of their claims.
 
+## Research federation (optional)
+
+The separate read-only adapter emits CSS project variables or Matplotlib rcParams JSON and checks scientific figure declarations. See [federation guide](../kit/federation.md) for the adoption contract, commands and limitations. Run `node --test tools/federation.test.mjs` locally; no additional hosted CI is introduced.
+
 ## Figure Doctor (experimental)
 
 The [Figure Doctor](figure-doctor.md) is an optional read-only diagnostic tool for scientific figures. Use the bounded Python SVG inventory adapter or inspect a trusted in-memory Matplotlib Figure; the separate Node CLI emits source-traceable findings, coverage, manual remedies and an editable diagnostic coordinate map. No automatic corrections, arbitrary SVG rendering, accessibility certification or new hosted CI. See its local benchmark and tests before consumer adoption.

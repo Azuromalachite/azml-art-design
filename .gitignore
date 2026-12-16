@@ -16,3 +16,8 @@ tmp/
 *.otf
 *.woff
 *.woff2
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

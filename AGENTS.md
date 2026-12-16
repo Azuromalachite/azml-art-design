@@ -9,6 +9,8 @@ This is a **personal art & design curation archive and lightweight studio kit** 
 3. Check [collections/artists-and-studios.md](collections/artists-and-studios.md) and [collections/works.md](collections/works.md) when you need deeper visual inspiration — pay attention to the nuances (for example, Swiss grids without canonical Swiss palettes, or Damien Hirst's seriality/specimen display specifically).
 4. Use the optional Node 20+ CLI in [tools/](tools/) (`node tools/azml.mjs`) when you want local preview, medium context, or editable millimeter SVG exports from `studies/`.
 
+For shared research figures, consult the opt-in [federation pilot](kit/federation.md). Keep project-specific accents editorial, scientific encodings semantic, and consumer mappings local. Pin reviewed commits; no automatic updates or new hosted CI. Run `node --test tools/federation.test.mjs` when changing federation code or contract.
+
 ## Editing This Repo
 
 - **Stay lightweight and practical.** Keep `collections/` and `style/` as clean Markdown, keep `kit/` limited to stable reusable assets (tokens, live specimen, clean starters), and put experimental visual sketches in `studies/` — only promote a study into `kit/` after real usage, and don't add empty placeholder stubs or heavy frameworks.
