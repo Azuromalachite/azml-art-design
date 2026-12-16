@@ -22,6 +22,10 @@ node tools/azml.mjs check --project ./my-film --release yes
 
 The separate read-only adapter emits CSS project variables or Matplotlib rcParams JSON and checks scientific figure declarations. See [federation guide](../kit/federation.md) for the adoption contract, commands and limitations. Run `node --test tools/federation.test.mjs` locally; no additional hosted CI is introduced.
 
+## Figure Doctor (experimental)
+
+The [Figure Doctor](figure-doctor.md) is an optional read-only diagnostic tool for scientific figures. Use the bounded Python SVG inventory adapter or inspect a trusted in-memory Matplotlib Figure; the separate Node CLI emits source-traceable findings, coverage, manual remedies and an editable diagnostic coordinate map. No automatic corrections, arbitrary SVG rendering, accessibility certification or new hosted CI. See its local benchmark and tests before consumer adoption.
+
 ## A small project manifest
 
 Export generates an example, initially with unresolved rights and all reviews not checked. For another project create `azml-project.json` manually: version 1, medium (editorial/scientific/artistic), status (draft/review/release-candidate), intent, assets (path, sha256, source, rights, rightsNote; attribution for licensed/public-domain/permission; widthMM and heightMM for SVG), exceptions (decision, reason), review. Rights choices: original, licensed, public-domain, permission, pending. A scientific project also declares encoding.relationship (categorical/sequential/diverging/cyclic/none), map, version, normalization, units, missing, outOfRange, center or period as relevant, redundantEncoding for categorical, reason for none. Never use the artistic hue generator as an ordered scientific scale. Optical manifests additionally bind the model digest and settings.
