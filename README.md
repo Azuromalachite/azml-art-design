@@ -52,6 +52,7 @@ A personal archive of the art, design, references, books, palettes, and typograp
 - [Color & palettes](style/color.md) — editorial base, plus [artistic](style/artistic-color.md), [optical](style/optical-color.md), and [scientific](style/scientific-color.md) color guides
 - [Typography](style/typography.md) — preferred type families, roles, and Thai/Latin pairing
 - [Scientific visualization handbook](style/scientific-handbook.md) — paired with [visual foundations](style/visual-foundations.md) and [figure review](style/figure-review.md)
+- [Scientific figure aesthetics](style/scientific-figures.md) — compositional instincts for structures, multi-panel atlases, specimen grids, and diagrams
 
 ---
 
