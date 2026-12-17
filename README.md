@@ -55,4 +55,10 @@ A personal archive of the art, design, references, books, palettes, and typograp
 
 ---
 
+## License
+
+Split license — see [LICENSE.md](LICENSE.md): **MIT** for code, tools, tokens, and starter templates (`tools/`, `kit/`, `skills/`); **All Rights Reserved** for personal artworks, visual studies, curated notes, style guides, and the AZML identity.
+
+---
+
 A living archive and lightweight studio kit — not a rigid brand manual. Add references freely, pull assets directly into projects, and break defaults whenever a piece asks for something else.
