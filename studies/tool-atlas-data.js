@@ -1,4 +1,4 @@
-/* Curated external links, not automatic imports. Checked 2026-12-16. */
+/* Curated external links, not automatic imports. Checked 2026-12-18. */
 const AZMLToolAtlas = [
   {
     "id": "matplotlib",
@@ -428,6 +428,17 @@ const AZMLToolAtlas = [
     "evidence": "reference",
     "engagement": "curate",
     "boundary": "Record structure accession and representation"
+  },
+  {
+    "id": "molart",
+    "name": "molart",
+    "domain": "Biology",
+    "task": "Artist-inspired browser and CLI molecular structure rendering",
+    "url": "https://github.com/martin-steinegger/molart",
+    "rights": "MIT (repository metadata)",
+    "evidence": "docs-reviewed",
+    "engagement": "curate",
+    "boundary": "Coordinates untouched in Science mode; Art mode reshapes display ribbons — separate editorial from analytical figures"
   },
   {
     "id": "fiji",
