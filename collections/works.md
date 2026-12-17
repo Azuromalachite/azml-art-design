@@ -35,6 +35,8 @@ A running collection of specific pieces — posters, paintings, objects, book sp
   *Why it's here:* ordinary UI controls shown as live working examples, an interactive timing diagram that explains through motion, and a technical editorial site with a genuine artistic voice.
 - **Elysia Illustration Gallery** — Elysia & contributing illustrators · [Gallery](https://next.elysiajs.com/illust/)
   *Why it's here:* credited original artwork woven into the personality of a technical project — inspiring how illustration can give a digital site warmth and identity.
+- **molart** — Martin Steinegger & lab (2026) · [Repository](https://github.com/martin-steinegger/molart) · [Web app](https://martin-steinegger.github.io/molart/)
+  *Why it's here:* artist-inspired browser renderings of real protein, DNA, and RNA structures that leave atomic coordinates untouched while supporting per-chain styling and transparent 4K export — especially drawn to `Sumi-e` (dry-brush ink economy), `O'Keeffe` in Art mode (soft dusty-blue and coral petals), `ASCII Fold` (typographic character density), and `Glass` (multi-layer optical translucency).
 
 ---
 

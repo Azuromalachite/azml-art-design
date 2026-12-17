@@ -1,6 +1,6 @@
 # Tool Atlas — external capabilities
 
-Curate broadly, benchmark selectively, integrate sparingly. Snapshot 2026-12-16. 56 references in 10 problem-oriented categories. [Interactive directory](../studies/tool-atlas.html) · [Evaluation and governance](tool-reuse.md).
+Curate broadly, benchmark selectively, integrate sparingly. Snapshot 2026-12-18. 57 references in 10 problem-oriented categories. [Interactive directory](../studies/tool-atlas.html) · [Evaluation and governance](tool-reuse.md).
 
 `docs-reviewed` means inspected documentation or publication metadata, not runtime tested; `reference` is a curated lead with unverified current terms/maintenance. `evaluate` proposes a local trial, not an adopted dependency. No remote content or code imported, no license certification. License notes are upstream claims or pending checks, not grants. All use outside AZML needs separate rights and privacy review.
 
@@ -68,6 +68,7 @@ Curate broadly, benchmark selectively, integrate sparingly. Snapshot 2026-12-16.
 | [clinker](https://github.com/gamcil/clinker) | Gene-cluster comparisons | reference / curate | Review upstream license; Disclose homology threshold and orientation |
 | [Mol*](https://molstar.org/) | Molecular structure visualization | reference / curate | Review upstream license; Distinguish experiment versus prediction |
 | [ChimeraX](https://www.rbvi.ucsf.edu/chimerax/) | Molecular structure inspection and figures | reference / curate | Check academic/commercial license; Record structure accession and representation |
+| [molart](https://github.com/martin-steinegger/molart) | Artist-inspired browser and CLI molecular structure rendering | docs-reviewed / curate | MIT (repository metadata); Coordinates untouched in Science mode; Art mode reshapes display ribbons — separate editorial from analytical figures |
 | [Fiji](https://fiji.sc/) | Microscopy image analysis | reference / curate | Check application and plugin licenses; Retain raw data and processing parameters |
 | [napari](https://napari.org/) | Multidimensional image exploration | reference / curate | Check application and plugin licenses; Record scale, axes and processing |
 
