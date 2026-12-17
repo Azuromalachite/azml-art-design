@@ -36,6 +36,6 @@ Ten supplied article PDFs now support the [source register](pov-core-sources.md)
 
 ## Reading to practice
 
-Explore the [Tool Atlas](tool-atlas.md) for related visualization software and [reuse decisions](tool-reuse.md) for visualization linting, color, provenance and regression research.
+Explore the [Tool Atlas](tool-atlas.md) for related visualization software and [reuse decisions](tool-reuse.md) for visualization linting, color, provenance and regression research. For compositional habits and curated published figure references, see [scientific figure aesthetics](../style/scientific-figures.md).
 
 [Scientific figure review](../style/figure-review.md) records access levels and a proposed AZML inspection sequence. Full journal article bodies were not accessible in the 15 December review; the notes distinguish publisher guidance, summaries, metadata and our own proposals.
